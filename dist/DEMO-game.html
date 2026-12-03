@@ -181,8 +181,8 @@
   /* ---------- 05 The Mission ---------- */
   .transmit { color: var(--paper); animation: blink 1s steps(2) infinite; }
   @keyframes blink { 50% { opacity: .35; } }
-  .mission { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; flex: 1; min-height: 0; margin-top: 22px; }
-  @media (max-width: 860px) { .mission { grid-template-columns: 1fr; overflow: auto; } }
+  .mission { display: flex; flex-direction: column; gap: 28px; flex: 1; min-height: 0; margin-top: 22px; max-width: 760px; overflow: auto; }
+  .carry { font: 400 clamp(18px, 1.8vw, 22px)/1.4 var(--f-sub); font-style: italic; color: var(--ash); border-top: 1px solid var(--smoke); padding-top: 18px; }
   .enemies { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
   .enemy { text-align: left; padding: 16px; background: var(--smoke); border: 1px solid transparent; cursor: pointer; font: 700 13px/1.3 var(--f-system); letter-spacing: .08em; text-transform: uppercase; color: var(--paper); }
   .enemy:hover { border-color: var(--ash); }
@@ -324,7 +324,7 @@ function briefing() {
    EXERCISE CARDS
    ========================================================= */
 const LEVELS = {
-  1: { name: 'The Pause', feeling: 'Anger', how: 'Someone will make you angry. You can snap back right away, or hold for one breath first and see what you missed.', art: 'pause', run: () => pause() },
+  1: { name: 'The Pause', feeling: 'Anger', how: 'Someone will make you angry. Snap back, or hold one breath.', art: 'pause', run: () => pause() },
   2: { name: 'The Rewrite', feeling: 'Complaining', how: 'Every complaint has a kinder sentence hiding inside it. Type it.', art: 'cup', run: () => rewrite() },
   3: { name: 'The Window', feeling: 'Jealousy', how: 'Other people\'s good news will float past. Celebrate it before it\'s gone.', art: 'eye', run: () => windowLevel() },
   4: { name: 'The Free Things', feeling: 'Ingratitude', how: 'Search the dark. Say thank you for everything you never paid for.', art: 'figure', run: () => freeThings() },
@@ -360,6 +360,7 @@ function outro(n, result, humanLine, extra = '') {
    ========================================================= */
 const PROVOCATIONS = [
   ['Someone cut in front of you in line.', 'she was rushing to the pharmacy for her son.', 'go ahead, I can wait.'],
+  // three is enough — the exercise is the pause, not the count
   ['A stranger wrote something cruel about you online.', "he's fifteen, and nobody is kind to him at home.", 'are you okay?'],
   ['Your friend forgot your birthday.', "she's been too sad to remember her own.", "want to get coffee this week?"],
   ['A driver honked at you.', "he's on his fourth night shift this week.", '(you wave. he waves back.)'],
@@ -368,11 +369,11 @@ const PROVOCATIONS = [
 const SNAPS = ['WHAT IS WRONG WITH YOU?', 'WHO DO YOU THINK YOU ARE?', 'UNBELIEVABLE.', 'TYPICAL.', 'NOBODY ASKED YOU.'];
 function pause() {
   const s = show(`
-    <div class="hud"><div class="hud-row"><p class="camp" id="ord">Snap back, or hold for one breath.</p><span class="count" id="cnt">01 / 05</span></div></div>
+    <div class="hud"><div class="hud-row"><p class="camp" id="ord">Snap back, or hold for one breath.</p><span class="count" id="cnt">01 / 03</span></div></div>
     ${art('pause', 'bg', 'left:50%;top:50%;width:min(80vw,760px);height:80%;transform:translate(-50%,-46%);opacity:.2', 'fist')}
     <div class="pause" id="pz"></div>`, 'Exercise 01 — The Pause');
   const pz = $('#pz', s);
-  const provs = shuffle(PROVOCATIONS);
+  const provs = shuffle(PROVOCATIONS).slice(0, 3);
   let k = 0, breaths = 0, held = false, p = 0, busy = false, why, btn;
   listen(window, 'pointerup', () => held = false);
   listen(window, 'pointercancel', () => held = false);
@@ -383,7 +384,7 @@ function pause() {
     const [line] = provs[k];
     busy = false; p = 0; held = false;
     if ($('#fist')) $('#fist').style.opacity = .2;
-    $('#cnt').textContent = `${pad(k + 1)} / 05`;
+    $('#cnt').textContent = `${pad(k + 1)} / 03`;
     $('#ord').textContent = 'Snap back, or hold for one breath.';
     pz.innerHTML = `
       <p class="prov">${line}</p>
@@ -404,14 +405,14 @@ function pause() {
     $('.choices', pz).outerHTML = kind
       ? `<p class="reply" style="color:var(--lv-t)">You answered: "${reply}"</p>`
       : `<p class="reply">You snapped: "${reply}"</p><p class="sys">You found out why later. Too late.</p>`;
-    later(() => { k++; if (k < provs.length) load(); else end(); }, kind ? 2600 : 3200);
+    later(() => { k++; if (k < provs.length) load(); else end(); }, kind ? 1900 : 2400);
   }
   function snap() { if (busy) return; $('#fist').style.opacity = .5; $('#ord').textContent = 'You reacted first.'; finish(SNAPS[k % SNAPS.length], false); }
   function calm() { breaths++; $('#ord').textContent = 'You breathed first. Now you can see them.'; finish(provs[k][2], true); }
 
   loop(dt => {
     if (busy || !btn) return;
-    p = held ? Math.min(1, p + dt / 3) : Math.max(0, p - dt * 1.2);
+    p = held ? Math.min(1, p + dt / 2) : Math.max(0, p - dt * 1.2);
     btn.style.setProperty('--p', p);
     btn.classList.toggle('on', held);
     // breathing brings their side into focus
@@ -425,8 +426,8 @@ function pause() {
 
   function end() {
     const list = `<ul class="reveals gap-s">${provs.map(([l, w]) => `<li><span class="sys" style="display:block">${l}</span>${w}</li>`).join('')}</ul>`;
-    outro(1, `Breaths taken: ${breaths} of 5.`,
-      breaths >= 3 ? 'One breath was enough to see their side.<br>Every one of them had a reason.' : 'Snapping back is fast. It is also blind.<br>Every one of them had a reason.', list);
+    outro(1, `Breaths taken: ${breaths} of 3.`,
+      breaths >= 2 ? 'One breath was enough to see their side.<br>Every one of them had a reason.' : 'Snapping back is fast. It is also blind.<br>Every one of them had a reason.', list);
   }
 }
 
@@ -437,13 +438,11 @@ function pause() {
 const REWRITES = [
   ['THE COFFEE IS COLD', 'SOMEONE MADE ME COFFEE', 'go thank whoever made it.'],
   ['IT IS RAINING AGAIN', 'THE GARDEN IS DRINKING', 'the rain is free. so is the garden.'],
-  ['NOBODY LISTENS TO ME', 'I CAN LISTEN FIRST', 'someone is waiting to be heard too.'],
-  ['MY FAMILY IS SO ANNOYING', 'I HAVE A FAMILY', 'they put up with you too. that\'s love.'],
   ['I HAVE NOTHING', 'I HAVE TODAY', "you didn't pay for today. nobody did."],
 ];
 function rewrite() {
   const s = show(`
-    <div class="hud"><div class="hud-row"><p class="camp">Type the kinder sentence. Spaces are automatic.</p><span class="count" id="cnt">Rewritten 0 / 5</span></div></div>
+    <div class="hud"><div class="hud-row"><p class="camp">Type the kinder sentence. Spaces are automatic.</p><span class="count" id="cnt">Rewritten 0 / 3</span></div></div>
     <div class="gap-l" style="margin:auto;text-align:center;width:100%">
       <div><div class="complaint" id="cmp"></div></div>
       <div class="slogan" id="slg"></div>
@@ -480,14 +479,14 @@ function rewrite() {
   function done() {
     busy = true;
     cmp.style.opacity = .25;
-    $('#cnt').textContent = `Rewritten ${idx + 1} / 5`;
+    $('#cnt').textContent = `Rewritten ${idx + 1} / 3`;
     inv.rewrites.push(text.toLowerCase()); updateCarried();
     echo.innerHTML = `<p class="human">${REWRITES[idx][2]}</p>`;
     later(() => {
       idx++;
       if (idx < REWRITES.length) load();
-      else outro(2, 'Five complaints rewritten.', 'Nothing outside you changed.<br>The coffee is still cold. You aren\'t.');
-    }, 2600);
+      else outro(2, 'Three complaints rewritten.', 'Nothing outside you changed.<br>The coffee is still cold. You aren\'t.');
+    }, 1900);
   }
   listen(typer, 'input', () => { const v = typer.value; typer.value = ''; for (const c of v) key(c); });
   load();
@@ -607,24 +606,18 @@ function missionCard() {
   const s = show(`
     <div class="tw gap-m" style="margin:auto;max-width:860px">
       ${art('wall', 'card', 'height:clamp(120px,22vh,220px)')}
-      <p class="sys transmit">Incoming transmission</p>
-      <p class="camp">Well done. You have learned to govern yourself.</p>
-      <p class="camp">Now let us govern you.</p>
+      <p class="camp">Well done. Now let us govern you.</p>
       <h1 class="display">The Mission</h1>
-      <p class="camp">Choose a common enemy. Spread hate until everyone agrees.</p>
       <div class="row"><button class="btn solid" id="go">Open mission</button></div>
     </div>`, 'Level 05 — The Mission', 'center');
-  reveal($('.tw', s), 1300, 600);
+  reveal($('.tw', s), 900, 400);
   $('#go', s).onclick = mission;
 }
 function bagHTML() {
-  const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
-  const g = (arr, title, col) => arr.length ? `<h4>${arr.length} ${title}</h4><ul style="color:var(--${col})">${li(arr)}</ul>` : '';
-  return g(inv.understood, 'people you understood', 'moss-lift')
-    + g(inv.rewrites, 'complaints you rewrote', 'ochre-lift')
-    + g(inv.celebrated, 'people you celebrated', 'amber-lift')
-    + g(inv.thanks, 'free things you thanked', 'umber-lift')
-    + (carriedCount() ? '' : '<p class="sys">Nothing yet.</p>');
+  const g = (arr, title, col) => arr.length ? `<span style="color:var(--${col})">${arr.length} ${title}</span>` : '';
+  const parts = [g(inv.understood, 'understood', 'moss-lift'), g(inv.rewrites, 'rewritten', 'ochre-lift'),
+    g(inv.celebrated, 'celebrated', 'amber-lift'), g(inv.thanks, 'thanked', 'umber-lift')].filter(Boolean);
+  return parts.length ? `<p class="carry">You're carrying: ${parts.join(' · ')}</p>` : '';
 }
 function mission() {
   const s = show(`
@@ -636,22 +629,19 @@ function mission() {
           ${ENEMIES.map(e => `<button class="enemy" data-e="${e}">${e}</button>`).join('')}
           <div class="custom"><input id="own" maxlength="28" placeholder="Or write your own…"><button class="btn" id="ownb">Pick</button></div>
         </div>
-        <p class="camp" id="brief" style="margin-top:22px;min-height:3em;color:var(--ash)">No target selected.</p>
+        <p class="camp" id="brief" style="margin-top:22px;min-height:1.5em;color:var(--ash)">No target selected.</p>
         <div class="final-actions">
           <button class="btn solid" id="play" disabled>Play</button>
           <button class="btn" id="abandon">Abandon mission</button>
         </div>
       </div>
-      <aside class="bag">
-        <p class="sys" style="color:var(--paper)">Before you start, look at what you're carrying.</p>
-        ${bagHTML()}
-      </aside>
+      ${bagHTML()}
     </div>`, 'Level 05 — The Mission');
   const choose = e => {
     inv.enemy = e.trim().toUpperCase();
     $$('.enemy', s).forEach(b => b.classList.toggle('on', b.dataset.e.toUpperCase() === inv.enemy));
     const br = $('#brief', s); br.style.color = 'var(--paper)';
-    br.textContent = `Target: ${inv.enemy}. Objective: make everyone hate ${inv.enemy}.`;
+    br.textContent = `Target: ${inv.enemy}.`;
     $('#play', s).disabled = false;
   };
   $$('.enemy', s).forEach(b => b.onclick = () => choose(b.dataset.e));

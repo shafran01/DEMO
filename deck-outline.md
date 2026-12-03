@@ -94,10 +94,10 @@ JetBrains Mono — *the machine* (set "CHOOSE YOUR COMMON ENEMY.")
 
 - **01 · The Pause** (fist, Moss) · ANGER
   *Someone provokes you. Snap back, or hold one breath. While you hold, their reason comes into focus.*
-  `BREATHS TAKEN: 4 OF 5.`
+  `BREATHS TAKEN: 2 OF 3.`
 - **02 · The Rewrite** (cup, Ochre) · COMPLAINING
   *Type the kinder sentence over the complaint. "The coffee is cold" becomes "Someone made me coffee."*
-  `FIVE COMPLAINTS REWRITTEN.`
+  `THREE COMPLAINTS REWRITTEN.`
 - **03 · The Window** (eye, Amber) · JEALOUSY
   *Other people's good news floats past. Celebrate it before it's gone.*
   `CELEBRATED: 8 OF 8.`

@@ -2,6 +2,8 @@
 
 A campaign and a browser game by Sasha Shafran (SVA).
 
+**▶ Play: https://shafran01.github.io/DEMO/**
+
 > Everyone wants to know who governs them. Almost nobody asks who governs their anger, their envy, their complaints.
 
 DEMO has four exercises in governing yourself. Then it offers you a mission: choose a common enemy and spread hate. You can play it, or abandon it.

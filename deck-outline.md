@@ -113,7 +113,8 @@ JetBrains Mono — *the machine* (set "CHOOSE YOUR COMMON ENEMY.")
 **Top line (Mono Bold, 18pt, Paper on the left / Ink on the right):** WELL DONE. YOU HAVE LEARNED TO GOVERN YOURSELF. NOW LET US GOVERN YOU.
 **Left, PLAY (Ink):**
 Mono button: `PLAY`
-Instrument Italic, Ash: *Click anyone. Hate spreads by itself. Every person you understood earlier now "hates the neighbors."*
+Background: the wall of eyes. Nyght, Paper: "You kinda lost my stupid game, loser." Instrument Italic: *And you don't get the point. But whatever.*
+Instrument Italic, Ash: *Then you get to do your evil thing: click anyone and the hate spreads by itself. Every person you understood earlier now "hates the neighbors."*
 Nyght, Paper: Mission complete.
 **Right, ABANDON MISSION (Paper):**
 Mono button outline: `ABANDON MISSION`

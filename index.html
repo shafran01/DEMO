@@ -12,6 +12,18 @@
   body.light { background: var(--paper); color: var(--ink); }
   button { font: inherit; color: inherit; }
 
+  /* level 5, after Play: the eyes */
+  .eyes-bg { position: fixed; inset: 0; z-index: 0; background: url('assets/eyes.webp') center / cover no-repeat; animation: fadein 1.2s ease both; }
+  .eyes-bg::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(18,17,17,.88) 0, rgba(18,17,17,.6) 55%, rgba(18,17,17,.8) 100%); }
+  #stage { z-index: 1; }
+  .watched .display { font-size: clamp(44px, 7.2vw, 110px); }
+  .watched .say { font: 400 clamp(22px, 2.6vw, 34px)/1.2 var(--f-sub); font-style: italic; color: var(--paper); }
+  .watched .sys { color: var(--paper); }
+
+  /* the logo sits top-left on every screen */
+  .corner.logo { display: flex; align-items: center; font: 900 26px/1 var(--f-display); letter-spacing: -.02em; margin-top: -7px; }
+  .corner.logo img { width: .78em; height: .78em; border-radius: 50%; margin-left: .03em; transform: translateY(-.02em); }
+
   /* frame — the four corners from the deck */
   .corner { position: fixed; z-index: 50; font: 700 13px/1 var(--f-copy); pointer-events: none; }
   .tl { top: var(--gutter); left: var(--gutter); }
@@ -22,6 +34,7 @@
   #carried { color: var(--lv-t); font: 600 12px/1 var(--f-copy); letter-spacing: .02em; border: 1px solid var(--lv); padding: 7px 11px; border-radius: 999px; opacity: 0; transition: opacity .5s, transform .3s; margin: -8px -4px 0 0; }
   #carried.on { opacity: 1; } #carried.bump { transform: scale(1.15); }
   @media (max-width: 640px) { .tc { display: none; } .corner { font-size: 11px; } }
+  @media (max-width: 640px) { .corner.logo { font-size: 17px; } }
 
   #stage { position: fixed; inset: calc(var(--gutter) + 36px) var(--gutter) calc(var(--gutter) + 36px); }
   .screen { position: absolute; inset: 0; display: flex; flex-direction: column; animation: fadein .6s ease both; }
@@ -157,7 +170,7 @@
 </head>
 <body>
 
-<div class="corner tl">DEMO</div>
+<div class="corner tl logo" aria-label="DEMO">DEM<img src="assets/iris-disc.webp" alt="O"></div>
 <div class="corner tc" id="where">Welcome</div>
 <div class="corner tr">SVA</div>
 <div class="corner bl">Where The Truth Lies</div>
@@ -593,8 +606,25 @@ function mission() {
   const own = () => { const v = $('#own', s).value.trim(); if (v) choose(v); };
   $('#ownb', s).onclick = own;
   $('#own', s).onkeydown = e => { if (e.key === 'Enter') own(); };
-  $('#play', s).onclick = spread;
+  $('#play', s).onclick = watched;
   $('#abandon', s).onclick = abandon;
+}
+
+/* ---------- PLAY: you chose the mission ---------- */
+function watched() {
+  const s = show(`
+    <div class="tw gap-m watched" style="margin:auto;max-width:900px">
+      <p class="sys">Mission accepted</p>
+      <h1 class="display">You kinda lost my stupid game, loser.</h1>
+      <p class="say">And you don't get the point. But whatever.</p>
+      <div class="row" style="justify-content:center"><button class="btn solid" id="go">Go do your evil thing</button></div>
+    </div>`, 'Level 05 — Everyone is watching', 'center');
+  const bg = document.createElement('div');
+  bg.className = 'eyes-bg';
+  document.body.insertBefore(bg, stage);
+  onCleanup(() => bg.remove());
+  reveal($('.tw', s), 1100, 500);
+  $('#go', s).onclick = spread;
 }
 
 /* ---------- PLAY: the spread ---------- */

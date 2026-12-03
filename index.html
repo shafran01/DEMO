@@ -60,10 +60,10 @@
   @keyframes ping { from { transform: scale(2.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
   .hero { font: 900 clamp(90px, 24vw, 360px)/.85 var(--f-display); letter-spacing: -.02em; position: relative; display: inline-block; }
-  .hero .eye-wrap { position: relative; display: inline-block; }
-  .hero .eye { height: .78em; width: auto; vertical-align: -.034em; margin-left: .012em; animation: look 9s ease-in-out infinite; }
+  .hero .eye-wrap { position: relative; display: inline-flex; vertical-align: -.034em; margin-left: .012em; }
+  .hero .eye { display: block; height: .78em; width: .78em; border-radius: 50%; }
   @keyframes look { 0%, 40%, 100% { transform: none; } 45%, 60% { transform: translateX(-2%) scale(.985); } 65%, 80% { transform: translateX(2%) scale(.985); } }
-  .hero .cracy { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 500 clamp(8px, 1.45vw, 18px)/1 var(--f-copy); letter-spacing: 0; color: var(--paper); transition: opacity .4s; }
+  .hero .cracy { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 600 .052em/1 var(--f-copy); letter-spacing: .04em; color: var(--paper); white-space: nowrap; }
   .display { font: 900 clamp(54px, 10vw, 150px)/.86 var(--f-display); letter-spacing: -.02em; }
   .sys { font: 600 12px/1.6 var(--f-copy); text-transform: uppercase; letter-spacing: .06em; color: var(--ash); }
   .camp { font: 700 clamp(15px, 1.6vw, 20px)/1.45 var(--f-system); text-transform: uppercase; letter-spacing: .04em; color: var(--paper); }
@@ -181,7 +181,7 @@
   .go em { font-style: normal; background: linear-gradient(transparent 72%, var(--amber) 72%); }
   .rings-bar { display: flex; height: 6px; width: min(420px, 70vw); margin: 0 auto; }
   .rings-bar i { flex: 1; }
-  @media (prefers-reduced-motion: reduce) { .hero .eye, .transmit { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .transmit { animation: none; } }
 </style>
 </head>
 <body>
@@ -265,8 +265,6 @@ function intro() {
       <p class="sys">4 exercises · 1 mission · Where The Truth Lies</p>
       <div class="row"><button class="btn solid" id="go">Start</button></div>
     </div>`, 'Welcome', 'center');
-  const words = ['CRACY', 'TY', 'CRACY', 'YOU'];
-  let i = 0; every(() => { const c = $('#cracy'); if (!c) return; c.style.opacity = 0; later(() => { i = (i + 1) % words.length; c.textContent = words[i]; c.style.opacity = 1; }, 400); }, 2600);
   $('#go', s).onclick = briefing;
 }
 

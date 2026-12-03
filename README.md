@@ -1,6 +1,6 @@
 # DEMO — Where The Truth Lies
 
-A campaign and a browser game by Sasha Shafran (SVA).
+A campaign and a browser game by SASHKI (Sasha Shafran).
 
 **▶ Play: https://shafran01.github.io/DEMO/**
 

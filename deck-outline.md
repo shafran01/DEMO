@@ -35,7 +35,7 @@ Rule of thumb: if it's small and informational, it's Inter. If the *system* is g
 ## Slide frame (every slide)
 
 Four corners in **Inter Bold 13pt**, Paper on Ink (Ink on Paper for slides 7-right and 8):
-top-left **Sasha Shafran** · top, at 21% across: **slide name** · top-right **SVA** · bottom-left **DEMO** · bottom-right **Where The Truth Lies**.
+top-left **Sasha Shafran** · top, at 21% across: **slide name** · top-right **SASHKI** · bottom-left **DEMO** · bottom-right **Where The Truth Lies**.
 Background Ink `#121111` unless noted. Margins 40px. At most one iris color per slide.
 
 ---

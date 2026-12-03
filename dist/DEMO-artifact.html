@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DEMO — Where The Truth Lies</title>
-<meta name="description" content="Four exercises in governing yourself. Then someone offers you an enemy. A game by SASHKI.">
+<meta name="description" content="Four exercises in governing yourself. Then someone hands you a party to hate. A game by SASHKI.">
 <meta property="og:title" content="DEMO — Where The Truth Lies">
-<meta property="og:description" content="Four exercises in governing yourself. Then someone offers you an enemy.">
+<meta property="og:description" content="Four exercises in governing yourself. Then someone hands you a party to hate.">
 <meta property="og:image" content="https://shafran01.github.io/DEMO/assets/share.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://shafran01.github.io/DEMO/">
@@ -615,7 +615,8 @@ function freeThings() {
    05 — THE MISSION
    The Campaign speaks for the first time.
    ========================================================= */
-const ENEMIES = ['The Neighbors', 'The Other Side', 'The Ones Who Disagree', 'The New Ones', 'The Old Ones', 'The People Online'];
+// made-up parties: no real names, no party colors
+const ENEMIES = ['The Velvet Union', 'The Copper League', 'The Brightside Party', 'The Order of Wheat', 'The Grey Coalition', 'The Harbor Party'];
 function missionCard() {
   setLevel(5);
   const s = show(`
@@ -623,6 +624,7 @@ function missionCard() {
       ${art('wall', 'card', 'height:clamp(120px,22vh,220px)')}
       <p class="camp">Well done. Now let us govern you.</p>
       <h1 class="display">The Mission</h1>
+      <p class="camp">Pick a party. Make everyone hate it.</p>
       <div class="row"><button class="btn solid" id="go">Open mission</button></div>
     </div>`, 'Level 05 — The Mission', 'center');
   reveal($('.tw', s), 900, 400);
@@ -636,13 +638,13 @@ function bagHTML() {
 }
 function mission() {
   const s = show(`
-    <div class="hud"><div class="hud-row"><p class="camp">Choose your common enemy.</p><span class="count">Level 05 / 05</span></div></div>
+    <div class="hud"><div class="hud-row"><p class="camp">Choose a party to hate.</p><span class="count">Level 05 / 05</span></div></div>
     <div class="mission">
       <div style="display:flex;flex-direction:column">
-        <p class="sys">Who do you hate?</p>
+        <p class="sys">The election is coming. Who is the enemy?</p>
         <div class="enemies">
           ${ENEMIES.map(e => `<button class="enemy" data-e="${e}">${e}</button>`).join('')}
-          <div class="custom"><input id="own" maxlength="28" placeholder="Or write your own…"><button class="btn" id="ownb">Pick</button></div>
+          <div class="custom"><input id="own" maxlength="28" placeholder="Or name another party…"><button class="btn" id="ownb">Pick</button></div>
         </div>
         <p class="camp" id="brief" style="margin-top:22px;min-height:1.5em;color:var(--ash)">No target selected.</p>
         <div class="final-actions">
@@ -772,7 +774,7 @@ function missionDone() {
         <p>Nobody breathes before they speak.</p>
         <p>Nobody says thank you.</p>
         <p>You could have had anything for free.</p>
-        <p>You chose ${esc(inv.enemy.toLowerCase())}.</p>
+        <p>You chose to hate ${esc(inv.enemy.toLowerCase())}.</p>
         <p class="sys" style="padding-top:20px">Look at the screen. There is no color left in it.</p>
         <div class="row" style="padding-top:26px"><button class="btn solid" id="again">Play again</button><button class="btn" id="ab">Abandon mission anyway</button></div>
       </div>
@@ -790,7 +792,7 @@ function abandon() {
     <div class="gap-l" style="margin:auto;max-width:900px">
       <h1 class="display">Mission<br>abandoned.</h1>
       <div class="tw gap-s">
-        <p class="sys">You were offered someone to hate. Instead you:</p>
+        <p class="sys">You were offered a party to hate. Instead you:</p>
         <ul class="love-list gap-s">
           ${n(inv.understood.length, 'moss', 'understood # people who made you angry')}
           ${n(inv.rewrites.length, 'ochre', 'rewrote # complaints')}
@@ -799,7 +801,7 @@ function abandon() {
           ${carriedCount() === 0 ? '<li>walked away. that counts too.</li>' : ''}
         </ul>
         <p class="sys" style="padding-top:14px">You govern yourself. Nobody else needs to.</p>
-        <div class="row" style="padding-top:14px"><button class="btn solid" id="go">So what now?</button></div>
+        <div class="row" style="padding-top:14px"><button class="btn solid" id="go">Start your own party</button></div>
       </div>
     </div>`, 'Mission abandoned', 'center');
   reveal($('.tw', s), 900, 700);
@@ -808,7 +810,7 @@ function abandon() {
 function askLove() {
   const s = show(`
     <div class="gap-l ask" style="margin:auto">
-      <p class="sys">One last question. No wrong answers.</p>
+      <p class="sys">Your party has one idea. What is it?</p>
       <h2 class="display" style="font-size:clamp(44px,7vw,104px)">What do you<br>love to do?</h2>
       <input id="love" maxlength="40" placeholder="paint, cook, swim, call my mom…" autocomplete="off">
       <div class="row"><button class="btn solid" id="go">Go</button></div>
@@ -823,20 +825,23 @@ function fullVersion(thing) {
   const s = show(`
     <div class="gap-l" style="margin:auto">
       <div class="rings-bar"><i style="background:var(--moss)"></i><i style="background:var(--ochre)"></i><i style="background:var(--amber)"></i><i style="background:var(--umber)"></i></div>
+      <p class="sys">Your party is founded</p>
       <h1 class="go">Go <em>${esc(thing)}</em>.</h1>
-      <p class="human" style="color:var(--ink)">Not against anything. Toward something.</p>
+      <p class="human" style="color:var(--ink)">${esc(partyName(thing))}. Members: you. Enemies: none.</p>
+      <p class="sys">Not against anything. Toward something.</p>
       <div class="row"><button class="btn solid" id="card">Save your card</button><button class="btn" id="again">Play again</button></div>
     </div>`, 'Where The Truth Lies', 'center');
   $('#again', s).onclick = intro;
   $('#card', s).onclick = () => saveCard(thing);
 }
+function partyName(thing) { return 'The ' + thing.replace(/^to\s+/i, '').split(/\s+/).map(w => w[0].toUpperCase() + w.slice(1)).join(' ') + ' Party'; }
 function saveCard(thing) {
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
   const x = c.getContext('2d');
   x.fillStyle = '#FDFAFA'; x.fillRect(0, 0, 1080, 1350);
   x.fillStyle = '#121111';
   x.font = '700 26px Inter'; x.fillText('DEMO', 60, 80); x.textAlign = 'right'; x.fillText('SASHKI', 1020, 80);
-  x.fillText('Where The Truth Lies', 1020, 1290); x.textAlign = 'left'; x.fillText('Mission abandoned', 60, 1290);
+  x.fillText('Where The Truth Lies', 1020, 1290); x.textAlign = 'left'; x.fillText('Party founded', 60, 1290);
   const line = `Go ${thing}.`;
   let size = 260; x.font = `900 ${size}px "Nyght Serif"`;
   const words = line.split(' '); let rows;
@@ -844,7 +849,8 @@ function saveCard(thing) {
   wrap(); while ((rows.length * size * .9 > 760 || rows.some(r => x.measureText(r).width > 960)) && size > 60) { size -= 10; x.font = `900 ${size}px "Nyght Serif"`; wrap(); }
   let y = 675 - (rows.length * size * .9) / 2 + size * .75;
   rows.forEach(r => { x.fillText(r, 60, y); y += size * .9; });
-  x.font = 'italic 52px "Instrument Serif"'; x.fillStyle = '#9C7A3C'; x.fillText('Not against anything. Toward something.', 60, y + 60);
+  x.font = 'italic 52px "Instrument Serif"'; x.fillStyle = '#9C7A3C'; x.fillText(partyName(thing) + '. Members: you.', 60, y + 60);
+  x.font = '700 26px Inter'; x.fillStyle = '#121111'; x.fillText('Not against anything. Toward something.', 60, y + 130);
   const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'demo-go.png'; a.click();
 }
 

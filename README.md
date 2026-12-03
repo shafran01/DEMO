@@ -6,7 +6,7 @@ A campaign and a browser game by SASHKI (Sasha Shafran).
 
 > Everyone wants to know who governs them. Almost nobody asks who governs their anger, their envy, their complaints.
 
-DEMO has four exercises in governing yourself. Then it offers you a mission: choose a common enemy and spread hate. You can play it, or abandon it.
+DEMO has four exercises in governing yourself. Then it offers you a mission: pick a political party (all made up) and make everyone hate it. You can play it, or abandon it and start your own party, built on what you love.
 
 ## Play
 

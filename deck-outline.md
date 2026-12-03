@@ -6,18 +6,18 @@
 
 > DEMO is a philosophical, political, and deliberately ambiguous campaign about self-governance.
 > We spend enormous energy arguing over who governs us — which party, which leader, which side — and almost none asking who governs our anger, our envy, our complaints. DEMO turns that question inward.
-> At its center is a short browser game. Four exercises ask the player to govern themselves: to pause before snapping back, to rewrite a complaint as a kindness, to celebrate other people's good news, to thank the things that never cost anything. Then the game offers a mission: choose a common enemy and spread hate until everyone agrees. The player can play it, or abandon it.
+> At its center is a short browser game. Four exercises ask the player to govern themselves: to pause before snapping back, to rewrite a complaint as a kindness, to celebrate other people's good news, to thank the things that never cost anything. Then the game offers a mission: pick a political party (all made up) and spread hate until everyone agrees. The player can play it, or abandon it and found a party of their own, built on the one thing they love to do.
 > The game doesn't preach. It hopes that after four exercises in kindness, the player has nothing left to fight. That's when you learn who governs you.
 > The identity follows the same idea. It's black and white, like a system, and the only color comes from an eye: one iris ring for each exercise. The illustrations are ink, painted by hand.
 > DEMO is a trial version of a better way to be governed: by yourself.
 
 **Short (one line, for a caption or the title card):**
 
-> DEMO asks who governs your emotions, then offers you someone to hate and lets you walk away.
+> DEMO asks who governs your emotions, then hands you a party to hate, and lets you found your own instead.
 
 **Medium (≈50 words, for a program or Instagram):**
 
-> Everyone wants to know who governs them. Almost nobody asks who governs their anger, their envy, their complaints. DEMO is a campaign and a browser game: four exercises in governing yourself, then a mission to choose a common enemy and spread hate. You can play it, or abandon it.
+> Everyone wants to know who governs them. Almost nobody asks who governs their anger, their envy, their complaints. DEMO is a campaign and a browser game: four exercises in governing yourself, then a mission to pick a party and make everyone hate it. You can play it, or start your own party: one built on what you love.
 
 ---
 
@@ -77,7 +77,7 @@ INK #121111 · 05 THE MISSION
 Nyght Serif — *shouts* (set "DEMO")
 Instrument Serif — *whispers* (set "Someone made me coffee.")
 Inter — *explains* (set "Corners, captions, every small word.")
-JetBrains Mono — *the machine* (set "CHOOSE YOUR COMMON ENEMY.")
+JetBrains Mono — *the machine* (set "CHOOSE A PARTY TO HATE.")
 **Footer (Inter 600, Ash):** NO BLUE. NO RED. NO SIDES.
 
 ## 5 · The Game   *(corner: Play)*
@@ -85,7 +85,7 @@ JetBrains Mono — *the machine* (set "CHOOSE YOUR COMMON ENEMY.")
 **Layout:** Headline on top. Below, a row of 5 ink paintings like a timeline (fist · cup · eye · figure · wall), each with a 4px bar of its level color under it (the wall gets a Paper outline, no color). Labels under each in Inter 600.
 **Headline (Nyght, 80pt):** Govern yourself first.
 **Row labels:** 01 THE PAUSE · 02 THE REWRITE · 03 THE WINDOW · 04 THE FREE THINGS · 05 THE MISSION
-**Under the row (Instrument Italic, 24pt):** Four exercises in kindness. Then someone offers you an enemy, and you no longer want one.
+**Under the row (Instrument Italic, 24pt):** Four exercises in kindness. Then someone hands you a party to hate, and you no longer want one.
 **Bottom right (Inter 600, 12pt, Ash):** PLAYABLE IN ANY BROWSER · ~6 MINUTES
 
 ## 6 · The Exercises   *(corner: Mechanics)*
@@ -110,22 +110,24 @@ JetBrains Mono — *the machine* (set "CHOOSE YOUR COMMON ENEMY.")
 ## 7 · The Choice   *(corner: Mission)*
 
 **Layout:** Split screen. The left half is Ink, the right half is Paper. One Mono line runs across the top of both halves. The wall painting sits small at the center seam.
-**Top line (Mono Bold, 18pt, Paper on the left / Ink on the right):** WELL DONE. YOU HAVE LEARNED TO GOVERN YOURSELF. NOW LET US GOVERN YOU.
+**Top line (Mono Bold, 18pt, Paper on the left / Ink on the right):** WELL DONE. NOW LET US GOVERN YOU. PICK A PARTY. MAKE EVERYONE HATE IT.
+**Under it (Inter, small, Ash):** THE VELVET UNION · THE COPPER LEAGUE · THE BRIGHTSIDE PARTY · THE ORDER OF WHEAT · THE GREY COALITION · THE HARBOR PARTY (all made up)
 **Left, PLAY (Ink):**
 Mono button: `PLAY`
 Background: the wall of eyes. Nyght, Paper: "You kinda lost my stupid game, loser." Instrument Italic: *And you don't get the point. But whatever.*
-Instrument Italic, Ash: *Then you get to do your evil thing: click anyone and the hate spreads by itself. Every person you understood earlier now "hates the neighbors."*
+Instrument Italic, Ash: *Then you get to do your evil thing: click anyone and the hate spreads by itself. Every person you understood earlier now "hates the velvet union."*
 Nyght, Paper: Mission complete.
 **Right, ABANDON MISSION (Paper):**
 Mono button outline: `ABANDON MISSION`
-Instrument Italic, Ink: *The screen turns white. Everything you did in the four exercises is listed back to you, instead of a target.*
-Nyght, Ink: You govern yourself. Nobody else needs to.
+Instrument Italic, Ink: *The screen turns white. Everything you did in the four exercises is listed back to you. Then: start your own party. What do you love to do?*
+Nyght, Ink: The Paint Party. Members: you. Enemies: none.
 
 ## 8 · Close   *(corner: Where The Truth Lies)*
 
 **Layout:** Paper background, Ink corners. The four-color bar (Moss · Ochre · Amber · Umber) above a huge Nyght line, like the game's final card. A QR code to the game, bottom center.
 **Headline (Nyght Dark, ~120pt, Ink):** Go paint.  *(the word "paint" sits on an Amber highlight bar)*
-**Sub (Instrument Italic, 28pt):** Not against anything. Toward something.
+**Sub (Instrument Italic, 28pt):** The Paint Party. Members: you. Enemies: none.
+**Under it (Inter 600, Ash):** NOT AGAINST ANYTHING. TOWARD SOMETHING.
 **Small (Inter 600, 12pt, Ash):** WHAT DO YOU LOVE TO DO? · SCAN TO PLAY DEMO
 
 ---

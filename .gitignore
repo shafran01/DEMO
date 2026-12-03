@@ -1,0 +1,9 @@
+# local editor / Claude settings
+.claude/settings.local.json
+.DS_Store
+
+# painting previews (regenerate with paintings/make_paintings.py)
+paintings/preview-*.jpg
+paintings/contact.jpg
+
+__pycache__/

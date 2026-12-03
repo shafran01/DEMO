@@ -1,0 +1,50 @@
+/* ============================================================
+   DEMO — Where The Truth Lies
+   Brand tokens. Shared by brand.html (identity guide) and index.html (game).
+   Rule: no blue, no red. Ever.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+/* Display — Nyght Serif (Maksym Kobuzan, SIL OFL 1.1) */
+@font-face { font-family: 'Nyght Serif'; src: url('fonts/NyghtSerif-Dark.woff2') format('woff2'); font-weight: 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Nyght Serif'; src: url('fonts/NyghtSerif-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Nyght Serif'; src: url('fonts/NyghtSerif-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Nyght Serif'; src: url('fonts/NyghtSerif-RegularItalic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Nyght Serif'; src: url('fonts/NyghtSerif-LightItalic.woff2') format('woff2'); font-weight: 300; font-style: italic; font-display: swap; }
+
+:root {
+  /* ---- Core: the brand is black and white ---- */
+  --ink:    #121111;  /* the pupil. the system. hate is colorless. */
+  --paper:  #FDFAFA;  /* the truth. the page. the way out.        */
+
+  /* ---- Ink tints (not colors — just ink, watered down) ---- */
+  --smoke:  #262323;  /* surfaces on ink   */
+  --ash:    #8E8988;  /* secondary text    */
+
+  /* ---- The iris: one ring per level, outer edge → pupil ---- */
+  --moss:   #6B6A3A;  --moss-lift:  #A6A462;  /* 01 The Pause       */
+  --ochre:  #9C7A3C;  --ochre-lift: #C9A15E;  /* 02 The Rewrite     */
+  --amber:  #D58F2E;  --amber-lift: #D58F2E;  /* 03 The Window      */
+  --umber:  #86532A;  --umber-lift: #C08552;  /* 04 The Free Things */
+  /* 05 The Mission = Ink (the pupil). Abandon = Paper.            */
+  /* "-lift" = the version for text on Ink (≥ 6:1 contrast).       */
+
+  /* current level — the game swaps these */
+  --lv:   var(--amber);
+  --lv-t: var(--amber-lift);
+
+  /* ---- Type ---- */
+  --f-display: 'Nyght Serif', 'Times New Roman', serif;   /* shouts   */
+  --f-sub:     'Instrument Serif', Georgia, serif;          /* whispers */
+  --f-copy:    'Inter', system-ui, -apple-system, sans-serif; /* speaks */
+  --f-system:  'JetBrains Mono', ui-monospace, Menlo, monospace; /* the machine */
+
+  --gutter: clamp(16px, 3.5vw, 40px);
+}
+
+/* ---- Helpers ---- */
+.f-display { font-family: var(--f-display); font-weight: 900; letter-spacing: -0.02em; line-height: .85; }
+.f-sub     { font-family: var(--f-sub); font-style: italic; font-weight: 400; letter-spacing: -0.005em; }
+.f-copy    { font-family: var(--f-copy); }
+.f-system  { font-family: var(--f-system); text-transform: uppercase; letter-spacing: .08em; }

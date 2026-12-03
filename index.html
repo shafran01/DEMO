@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DEMO</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: var(--ink); }
+  body { color: var(--paper); font-family: var(--f-copy); -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; transition: background .9s ease, color .9s ease; }
+  body.light { background: var(--paper); color: var(--ink); }
+  button { font: inherit; color: inherit; }
+
+  /* frame — the four corners from the deck */
+  .corner { position: fixed; z-index: 50; font: 700 13px/1 var(--f-copy); pointer-events: none; }
+  .tl { top: var(--gutter); left: var(--gutter); }
+  .tc { top: var(--gutter); left: 21%; }
+  .tr { top: var(--gutter); right: var(--gutter); }
+  .bl { bottom: var(--gutter); left: var(--gutter); }
+  .br { bottom: var(--gutter); right: var(--gutter); }
+  #carried { color: var(--lv-t); font: 600 12px/1 var(--f-copy); letter-spacing: .02em; border: 1px solid var(--lv); padding: 7px 11px; border-radius: 999px; opacity: 0; transition: opacity .5s, transform .3s; margin: -8px -4px 0 0; }
+  #carried.on { opacity: 1; } #carried.bump { transform: scale(1.15); }
+  @media (max-width: 640px) { .tc { display: none; } .corner { font-size: 11px; } }
+
+  #stage { position: fixed; inset: calc(var(--gutter) + 36px) var(--gutter) calc(var(--gutter) + 36px); }
+  .screen { position: absolute; inset: 0; display: flex; flex-direction: column; animation: fadein .6s ease both; }
+  .center { align-items: center; justify-content: center; text-align: center; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeout { to { opacity: 0; transform: translateY(-10px); } }
+  @keyframes ping { from { transform: scale(2.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .hero { font: 900 clamp(90px, 24vw, 360px)/.85 var(--f-display); letter-spacing: -.02em; position: relative; display: inline-block; }
+  .hero .eye-wrap { position: relative; display: inline-block; }
+  .hero .eye { height: .78em; width: auto; vertical-align: -.034em; margin-left: .012em; animation: look 9s ease-in-out infinite; }
+  @keyframes look { 0%, 40%, 100% { transform: none; } 45%, 60% { transform: translateX(-2%) scale(.985); } 65%, 80% { transform: translateX(2%) scale(.985); } }
+  .hero .cracy { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 500 clamp(8px, 1.45vw, 18px)/1 var(--f-copy); letter-spacing: 0; color: var(--paper); transition: opacity .4s; }
+  .display { font: 900 clamp(54px, 10vw, 150px)/.86 var(--f-display); letter-spacing: -.02em; }
+  .sys { font: 600 12px/1.6 var(--f-copy); text-transform: uppercase; letter-spacing: .06em; color: var(--ash); }
+  .camp { font: 700 clamp(15px, 1.6vw, 20px)/1.45 var(--f-system); text-transform: uppercase; letter-spacing: .04em; color: var(--paper); }
+  .human { font: 400 clamp(26px, 3.4vw, 48px)/1.08 var(--f-sub); font-style: italic; color: var(--lv-t); }
+  .lead { font: 400 clamp(26px, 3.2vw, 44px)/1.12 var(--f-sub); font-style: italic; color: var(--paper); }
+  .btn { font: 700 13px/1 var(--f-system); letter-spacing: .14em; text-transform: uppercase; padding: 18px 28px; border: 1px solid currentColor; background: transparent; cursor: pointer; transition: transform .15s, background .2s, color .2s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:disabled { opacity: .3; cursor: not-allowed; transform: none; }
+  .btn.solid { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+  .btn.lv { background: var(--lv); color: var(--ink); border-color: var(--lv); }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .gap-s > * + * { margin-top: 14px; } .gap-m > * + * { margin-top: 28px; } .gap-l > * + * { margin-top: 44px; }
+
+  /* HUD inside levels */
+  .hud { position: relative; z-index: 5; pointer-events: none; }
+  .hud button, .hud input, .hud a { pointer-events: auto; }
+  .hud-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+  .hud .camp { max-width: 60ch; }
+  .count { font: 600 13px/1 var(--f-copy); letter-spacing: .01em; color: var(--ash); white-space: nowrap; }
+  .meter { height: 6px; background: var(--smoke); position: relative; margin-top: 16px; }
+  .meter i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--paper); width: 0; }
+  .field { position: relative; flex: 1; margin-top: 18px; min-height: 0; }
+
+  /* typewriter lines */
+  .tw > * { opacity: 0; transform: translateY(6px); transition: opacity .5s, transform .5s; }
+  .tw > .in { opacity: 1; transform: none; }
+  .reveals { list-style: none; }
+  .reveals li { font: 400 clamp(18px, 2vw, 24px)/1.3 var(--f-sub); font-style: italic; color: var(--paper); opacity: .85; }
+
+  /* Sasha's ink paintings, tinted in the level colour */
+  .paint { background: var(--lv); -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
+  .paint.card { width: min(320px, 60vw); height: clamp(130px, 26vh, 260px); margin: 0 auto; }
+  .paint.bg { position: absolute; pointer-events: none; z-index: 0; transition: opacity .25s; }
+
+  /* ---------- 01 The Pause ---------- */
+  .pause { position: relative; z-index: 1; margin: auto; width: 100%; max-width: 940px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 30px; }
+  .prov { font: 900 clamp(34px, 5.6vw, 84px)/.95 var(--f-display); letter-spacing: -.015em; text-wrap: balance; animation: fadein .5s both; }
+  .why { min-height: 2.4em; font: 400 clamp(24px, 3vw, 42px)/1.1 var(--f-sub); font-style: italic; color: var(--lv-t); transition: filter .1s; }
+  .why small { display: block; font: 600 12px/1.6 var(--f-copy); font-style: normal; text-transform: uppercase; letter-spacing: .06em; color: var(--ash); margin-bottom: 6px; }
+  .choices { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; justify-content: center; }
+  .breathe { width: clamp(150px, 19vw, 190px); aspect-ratio: 1; border-radius: 50%; border: 0; cursor: pointer; touch-action: none; position: relative; background: conic-gradient(var(--lv) calc(var(--p, 0) * 1turn), var(--smoke) 0); }
+  .breathe::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: var(--ink); }
+  .breathe span { position: relative; font: 700 12px/1.5 var(--f-system); letter-spacing: .14em; text-transform: uppercase; color: var(--paper); }
+  .breathe.on span { color: var(--lv-t); }
+  .reply { font: 700 clamp(14px, 1.5vw, 18px)/1.4 var(--f-system); text-transform: uppercase; letter-spacing: .04em; animation: fadein .4s both; }
+  .flash { position: fixed; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; z-index: 40; }
+  .flash.go { animation: flash .45s; }
+  @keyframes flash { 0% { opacity: .18; } 100% { opacity: 0; } }
+
+  /* ---------- 02 The Rewrite ---------- */
+  .complaint { font: 900 clamp(26px, 4vw, 58px)/1 var(--f-display); letter-spacing: -.01em; color: var(--ash); position: relative; display: inline-block; transition: opacity .3s; }
+  .complaint s { position: absolute; left: -6px; top: 52%; height: 4px; background: var(--lv); text-decoration: none; transition: width .15s; }
+  .slogan { font: 900 clamp(40px, 7.4vw, 116px)/.92 var(--f-display); letter-spacing: -.02em; max-width: 15ch; margin-left: auto; margin-right: auto; }
+  .slogan span { color: #3a3636; transition: color .12s; }
+  .slogan span.ok { color: var(--lv-t); }
+  .slogan span.cur { color: var(--paper); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; }
+  .slogan.shake { animation: shake .25s; }
+  @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  .echo { min-height: 3.2em; }
+  #typer { position: absolute; opacity: 0; width: 1px; height: 1px; left: 50%; top: 50%; }
+
+  /* ---------- 03 The Window ---------- */
+  .glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 100%, var(--lv), transparent 70%); opacity: 0; transition: opacity 1s; pointer-events: none; }
+  .news { position: absolute; bottom: 0; width: 250px; background: var(--smoke); border-left: 3px solid var(--lv); padding: 16px; z-index: 3; will-change: transform; }
+  .news p { font: 400 21px/1.12 var(--f-sub); font-style: italic; color: var(--paper); }
+  .news button { margin-top: 12px; padding: 11px 16px; font-size: 11px; }
+  .news.done { background: var(--lv); border-left-color: var(--lv); }
+  .news.done p { color: var(--ink); }
+  .news.gone { animation: fadeout .6s forwards; }
+
+  /* ---------- 04 The Free Things ---------- */
+  .dark { position: relative; flex: 1; margin-top: 18px; overflow: hidden; cursor: none; touch-action: none; }
+  .thing { position: absolute; font: 400 clamp(22px, 2.4vw, 32px)/1 var(--f-sub); font-style: italic; color: var(--paper); cursor: none; white-space: nowrap; padding: 10px; transform: translate(-50%, -50%); }
+  .thing.thanked { color: var(--lv-t); z-index: 4; }
+  .thing.thanked::after { content: 'thank you'; display: block; font: 600 10px/1 var(--f-copy); text-transform: uppercase; letter-spacing: .08em; color: var(--lv-t); margin-top: 8px; text-align: center; font-style: normal; }
+  .night { position: absolute; inset: 0; pointer-events: none; z-index: 3; background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent 0, transparent 70px, rgba(18, 17, 17, .985) 150px); }
+  .lantern { position: absolute; width: 14px; height: 14px; border: 1px solid var(--lv-t); border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; z-index: 5; left: var(--x, 50%); top: var(--y, 50%); }
+
+  /* ---------- 05 The Mission ---------- */
+  .transmit { color: var(--paper); animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+  .mission { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; flex: 1; min-height: 0; margin-top: 22px; }
+  @media (max-width: 860px) { .mission { grid-template-columns: 1fr; overflow: auto; } }
+  .enemies { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+  .enemy { text-align: left; padding: 16px; background: var(--smoke); border: 1px solid transparent; cursor: pointer; font: 700 13px/1.3 var(--f-system); letter-spacing: .08em; text-transform: uppercase; color: var(--paper); }
+  .enemy:hover { border-color: var(--ash); }
+  .enemy.on { background: var(--paper); color: var(--ink); }
+  .custom { grid-column: 1 / -1; display: flex; gap: 8px; }
+  .custom input { flex: 1; min-width: 0; background: transparent; border: 1px solid var(--smoke); color: var(--paper); padding: 14px; font: 500 13px var(--f-system); text-transform: uppercase; letter-spacing: .08em; outline: none; }
+  .custom input:focus { border-color: var(--paper); }
+  .bag { border-left: 1px solid var(--smoke); padding-left: 32px; overflow: auto; }
+  @media (max-width: 860px) { .bag { border-left: 0; padding-left: 0; border-top: 1px solid var(--smoke); padding-top: 22px; overflow: visible; } }
+  .bag h4 { font: 600 12px var(--f-copy); letter-spacing: .06em; color: var(--ash); text-transform: uppercase; margin: 18px 0 8px; }
+  .bag li { list-style: none; font: 400 20px/1.25 var(--f-sub); font-style: italic; }
+  .final-actions { display: flex; gap: 12px; margin-top: 26px; flex-wrap: wrap; }
+  .final-actions .btn { padding: 22px 34px; font-size: 14px; }
+
+  #net { flex: 1; width: 100%; min-height: 0; margin-top: 12px; }
+  #net circle { fill: var(--ash); transition: fill .3s; cursor: pointer; }
+  #net circle.hot { fill: var(--paper); }
+  #net line { stroke: #2f2b2b; stroke-width: 1; transition: stroke .3s; }
+  #net line.hot { stroke: #6b6766; }
+  #net text { font: 400 15px var(--f-sub); font-style: italic; pointer-events: none; transition: fill .4s; }
+  #net text.hot { fill: var(--ash) !important; }
+
+  /* endings */
+  .poem p { font: 400 clamp(24px, 3vw, 40px)/1.15 var(--f-sub); font-style: italic; }
+  .light .sys { color: #6f6a69; }
+  .light .btn.solid { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .love-list li { list-style: none; font: 400 clamp(22px, 2.6vw, 34px)/1.2 var(--f-sub); font-style: italic; }
+  .love-list li b { font-style: normal; font-family: var(--f-display); font-weight: 900; background: linear-gradient(transparent 62%, var(--c, var(--amber)) 62%); padding: 0 4px; margin: 0 .22em; }
+  .ask input { background: transparent; border: 0; border-bottom: 2px solid var(--ink); font: 400 clamp(28px, 4vw, 54px)/1.2 var(--f-sub); font-style: italic; color: var(--ink); width: min(620px, 86vw); text-align: center; outline: none; padding: 6px; }
+  .ask input::placeholder { color: #c9c2bb; }
+  .go { font: 900 clamp(64px, 13vw, 220px)/.86 var(--f-display); letter-spacing: -.02em; word-break: break-word; max-width: 92vw; }
+  .go em { font-style: normal; background: linear-gradient(transparent 72%, var(--amber) 72%); }
+  .rings-bar { display: flex; height: 6px; width: min(420px, 70vw); margin: 0 auto; }
+  .rings-bar i { flex: 1; }
+  @media (prefers-reduced-motion: reduce) { .hero .eye, .transmit { animation: none; } }
+</style>
+</head>
+<body>
+
+<div class="corner tl">DEMO</div>
+<div class="corner tc" id="where">Welcome</div>
+<div class="corner tr">SVA</div>
+<div class="corner bl">Where The Truth Lies</div>
+<div class="corner br"><span id="carried">Carried · 00</span></div>
+<div class="flash" id="flash"></div>
+
+<main id="stage" aria-live="polite"></main>
+
+<script>
+/* =========================================================
+   DEMO — Where The Truth Lies.
+   4 exercises in governing yourself → 1 mission → play or abandon.
+   ========================================================= */
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const stage = $('#stage');
+const rand = (a, b) => a + Math.random() * (b - a);
+const shuffle = arr => arr.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+
+/* ---------- one iris ring per level ---------- */
+const RING = { 0: ['amber', 'amber-lift'], 1: ['moss', 'moss-lift'], 2: ['ochre', 'ochre-lift'], 3: ['amber', 'amber-lift'], 4: ['umber', 'umber-lift'], 5: ['paper', 'paper'] };
+function setLevel(n) {
+  const [c, t] = RING[n];
+  document.documentElement.style.setProperty('--lv', `var(--${c})`);
+  document.documentElement.style.setProperty('--lv-t', `var(--${t})`);
+}
+
+/* ---------- Sasha's paintings ---------- */
+const PAINT = { pause: 'assets/paint-pause.webp', cup: 'assets/paint-cup.webp', eye: 'assets/paint-eye.webp', figure: 'assets/paint-figure.webp', wall: 'assets/paint-wall.webp' };
+const art = (name, cls, style = '', id = '') => `<div class="paint ${cls}" ${id ? `id="${id}"` : ''} role="img" aria-label="ink painting" style="--src:url('${PAINT[name]}');${style}"></div>`;
+
+/* ---------- what you carry ---------- */
+let inv;
+function resetInv() { inv = { understood: [], rewrites: [], celebrated: [], envied: [], thanks: [], enemy: null }; }
+resetInv();
+function carriedCount() { return inv.understood.length + inv.rewrites.length + inv.celebrated.length + inv.thanks.length; }
+function updateCarried() {
+  const c = $('#carried'), n = carriedCount();
+  c.textContent = 'Carried · ' + pad(n);
+  c.classList.toggle('on', n > 0);
+  c.classList.add('bump'); setTimeout(() => c.classList.remove('bump'), 250);
+}
+
+/* ---------- screen lifecycle ---------- */
+let cleanups = [];
+function onCleanup(fn) { cleanups.push(fn); }
+function later(fn, ms) { const t = setTimeout(fn, ms); onCleanup(() => clearTimeout(t)); return t; }
+function every(fn, ms) { const t = setInterval(fn, ms); onCleanup(() => clearInterval(t)); return t; }
+function loop(fn) { let id, last = performance.now(); const f = now => { const dt = Math.min(.25, (now - last) / 1000); last = now; if (fn(dt) !== false) id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); onCleanup(() => cancelAnimationFrame(id)); }
+function listen(el, ev, fn, opt) { el.addEventListener(ev, fn, opt); onCleanup(() => el.removeEventListener(ev, fn, opt)); }
+function show(html, where, cls = '') {
+  cleanups.forEach(f => f()); cleanups = [];
+  if (where) $('#where').textContent = where;
+  stage.innerHTML = `<section class="screen ${cls}">${html}</section>`;
+  return stage.firstElementChild;
+}
+function reveal(container, gap = 650, start = 200) {
+  const kids = $$(':scope > *', container);
+  kids.forEach((el, i) => later(() => el.classList.add('in'), start + i * gap));
+  return start + kids.length * gap;
+}
+function flash() { const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
+
+/* =========================================================
+   INTRO
+   ========================================================= */
+function intro() {
+  document.body.classList.remove('light');
+  resetInv(); updateCarried(); setLevel(0);
+  const s = show(`
+    <div class="gap-l" style="margin:auto">
+      <div class="hero">DEM<span class="eye-wrap"><img class="eye" src="assets/iris-disc.webp" alt="O"><span class="cracy" id="cracy">CRACY</span></span></div>
+      <p class="sys">4 exercises · 1 mission · Where The Truth Lies</p>
+      <div class="row"><button class="btn solid" id="go">Start</button></div>
+    </div>`, 'Welcome', 'center');
+  const words = ['CRACY', 'TY', 'CRACY', 'YOU'];
+  let i = 0; every(() => { const c = $('#cracy'); if (!c) return; c.style.opacity = 0; later(() => { i = (i + 1) % words.length; c.textContent = words[i]; c.style.opacity = 1; }, 400); }, 2600);
+  $('#go', s).onclick = briefing;
+}
+
+function briefing() {
+  const s = show(`
+    <div class="tw gap-m" style="margin:auto;max-width:820px;text-align:left">
+      <p class="sys">Before you begin</p>
+      <p class="lead">Everyone wants to know who governs them.</p>
+      <p class="lead">Almost nobody asks who governs their anger, their envy, their complaints.</p>
+      <p class="lead">Here are four exercises in governing yourself.</p>
+      <p class="lead" style="color:var(--ash)">After that, someone will offer you a mission.</p>
+      <div style="padding-top:10px"><button class="btn solid" id="go">Begin</button></div>
+    </div>`, 'Before you begin', 'center');
+  reveal($('.tw', s), 1100);
+  $('#go', s).onclick = () => levelCard(1);
+}
+
+/* =========================================================
+   EXERCISE CARDS
+   ========================================================= */
+const LEVELS = {
+  1: { name: 'The Pause', feeling: 'Anger', how: 'Someone will make you angry. You can snap back right away, or hold for one breath first and see what you missed.', art: 'pause', run: () => pause() },
+  2: { name: 'The Rewrite', feeling: 'Complaining', how: 'Every complaint has a kinder sentence hiding inside it. Type it.', art: 'cup', run: () => rewrite() },
+  3: { name: 'The Window', feeling: 'Jealousy', how: 'Other people\'s good news will float past. Celebrate it before it\'s gone.', art: 'eye', run: () => windowLevel() },
+  4: { name: 'The Free Things', feeling: 'Ingratitude', how: 'Search the dark. Say thank you for everything you never paid for.', art: 'figure', run: () => freeThings() },
+};
+function levelCard(n) {
+  const L = LEVELS[n]; setLevel(n);
+  const s = show(`
+    <div class="gap-m" style="margin:auto">
+      ${art(L.art, 'card')}
+      <p class="sys">Exercise ${pad(n)} / 04 · Governing: <span style="color:var(--lv-t)">${L.feeling}</span></p>
+      <h1 class="display">${L.name}</h1>
+      <p class="camp" style="max-width:46ch;margin-left:auto;margin-right:auto">${L.how}</p>
+      <div class="row"><button class="btn lv" id="go">Start</button></div>
+    </div>`, `Exercise ${pad(n)} — ${L.name}`, 'center');
+  $('#go', s).onclick = L.run;
+}
+function outro(n, result, humanLine, extra = '') {
+  const s = show(`
+    <div class="tw gap-m" style="margin:auto;max-width:900px">
+      <p class="sys">Exercise ${pad(n)} complete</p>
+      <p class="camp">${result}</p>
+      <p class="human">${humanLine}</p>
+      ${extra}
+      <div class="row"><button class="btn solid" id="go">${n < 4 ? 'Next exercise' : 'Continue'}</button></div>
+    </div>`, null, 'center');
+  reveal($('.tw', s), 750);
+  $('#go', s).onclick = () => n < 4 ? levelCard(n + 1) : missionCard();
+}
+
+/* =========================================================
+   01 — THE PAUSE  (anger)
+   Snap back, or hold one breath. Holding brings their reason into focus.
+   ========================================================= */
+const PROVOCATIONS = [
+  ['Someone cut in front of you in line.', 'she was rushing to the pharmacy for her son.', 'go ahead, I can wait.'],
+  ['A stranger wrote something cruel about you online.', "he's fifteen, and nobody is kind to him at home.", 'are you okay?'],
+  ['Your friend forgot your birthday.', "she's been too sad to remember her own.", "want to get coffee this week?"],
+  ['A driver honked at you.', "he's on his fourth night shift this week.", '(you wave. he waves back.)'],
+  ['Someone said your work is bad.', "they're scared theirs isn't good either.", 'can I see yours too?'],
+];
+const SNAPS = ['WHAT IS WRONG WITH YOU?', 'WHO DO YOU THINK YOU ARE?', 'UNBELIEVABLE.', 'TYPICAL.', 'NOBODY ASKED YOU.'];
+function pause() {
+  const s = show(`
+    <div class="hud"><div class="hud-row"><p class="camp" id="ord">Snap back, or hold for one breath.</p><span class="count" id="cnt">01 / 05</span></div></div>
+    ${art('pause', 'bg', 'left:50%;top:50%;width:min(80vw,760px);height:80%;transform:translate(-50%,-46%);opacity:.2', 'fist')}
+    <div class="pause" id="pz"></div>`, 'Exercise 01 — The Pause');
+  const pz = $('#pz', s);
+  const provs = shuffle(PROVOCATIONS);
+  let k = 0, breaths = 0, held = false, p = 0, busy = false, why, btn;
+  listen(window, 'pointerup', () => held = false);
+  listen(window, 'pointercancel', () => held = false);
+  listen(window, 'keydown', e => { if (e.code === 'Space' && !busy) { e.preventDefault(); held = true; } });
+  listen(window, 'keyup', e => { if (e.code === 'Space') held = false; });
+
+  function load() {
+    const [line] = provs[k];
+    busy = false; p = 0; held = false;
+    if ($('#fist')) $('#fist').style.opacity = .2;
+    $('#cnt').textContent = `${pad(k + 1)} / 05`;
+    $('#ord').textContent = 'Snap back, or hold for one breath.';
+    pz.innerHTML = `
+      <p class="prov">${line}</p>
+      <p class="why" id="why"><small>their side</small>${provs[k][1]}</p>
+      <div class="choices">
+        <button class="btn" id="snap">Snap back</button>
+        <button class="breathe" id="bth"><span>Hold to<br>breathe</span></button>
+      </div>`;
+    why = $('#why', pz); btn = $('#bth', pz);
+    flash();
+    btn.addEventListener('pointerdown', e => { e.preventDefault(); if (!busy) held = true; });
+    $('#snap', pz).onclick = snap;
+  }
+  function finish(reply, kind) {
+    busy = true; held = false;
+    why.style.filter = 'none'; why.style.opacity = 1;
+    inv.understood.push(provs[k][1]); updateCarried();
+    $('.choices', pz).outerHTML = kind
+      ? `<p class="reply" style="color:var(--lv-t)">You answered: "${reply}"</p>`
+      : `<p class="reply">You snapped: "${reply}"</p><p class="sys">You found out why later. Too late.</p>`;
+    later(() => { k++; if (k < provs.length) load(); else end(); }, kind ? 2600 : 3200);
+  }
+  function snap() { if (busy) return; $('#fist').style.opacity = .5; $('#ord').textContent = 'You reacted first.'; finish(SNAPS[k % SNAPS.length], false); }
+  function calm() { breaths++; $('#ord').textContent = 'You breathed first. Now you can see them.'; finish(provs[k][2], true); }
+
+  loop(dt => {
+    if (busy || !btn) return;
+    p = held ? Math.min(1, p + dt / 3) : Math.max(0, p - dt * 1.2);
+    btn.style.setProperty('--p', p);
+    btn.classList.toggle('on', held);
+    // breathing brings their side into focus
+    why.style.opacity = .08 + p * .92;
+    why.style.filter = `blur(${(1 - p) * 10}px)`;
+    $('#fist').style.opacity = .2 * (1 - p);
+    if (held) $('#ord').textContent = p < .5 ? 'Breathe in…' : 'Breathe out…';
+    if (p >= 1) calm();
+  });
+  load();
+
+  function end() {
+    const list = `<ul class="reveals gap-s">${provs.map(([l, w]) => `<li><span class="sys" style="display:block">${l}</span>${w}</li>`).join('')}</ul>`;
+    outro(1, `Breaths taken: ${breaths} of 5.`,
+      breaths >= 3 ? 'One breath was enough to see their side.<br>Every one of them had a reason.' : 'Snapping back is fast. It is also blind.<br>Every one of them had a reason.', list);
+  }
+}
+
+/* =========================================================
+   02 — THE REWRITE  (complaining)
+   Type the kinder sentence over the complaint.
+   ========================================================= */
+const REWRITES = [
+  ['THE COFFEE IS COLD', 'SOMEONE MADE ME COFFEE', 'go thank whoever made it.'],
+  ['IT IS RAINING AGAIN', 'THE GARDEN IS DRINKING', 'the rain is free. so is the garden.'],
+  ['NOBODY LISTENS TO ME', 'I CAN LISTEN FIRST', 'someone is waiting to be heard too.'],
+  ['MY FAMILY IS SO ANNOYING', 'I HAVE A FAMILY', 'they put up with you too. that\'s love.'],
+  ['I HAVE NOTHING', 'I HAVE TODAY', "you didn't pay for today. nobody did."],
+];
+function rewrite() {
+  const s = show(`
+    <div class="hud"><div class="hud-row"><p class="camp">Type the kinder sentence. Spaces are automatic.</p><span class="count" id="cnt">Rewritten 0 / 5</span></div></div>
+    <div class="gap-l" style="margin:auto;text-align:center;width:100%">
+      <div><div class="complaint" id="cmp"></div></div>
+      <div class="slogan" id="slg"></div>
+      <div class="echo gap-s" id="echo"></div>
+    </div>
+    ${art('cup', 'bg', 'right:0;bottom:0;width:min(34vw,340px);height:60%;opacity:.16')}
+    <input id="typer" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Type the sentence">`, 'Exercise 02 — The Rewrite');
+  const slg = $('#slg', s), cmp = $('#cmp', s), echo = $('#echo', s), typer = $('#typer', s);
+  let idx = 0, pos = 0, busy = false, text = '';
+  const focus = () => typer.focus({ preventScroll: true });
+  listen(stage, 'pointerdown', () => later(focus, 0));
+  focus();
+
+  function load() {
+    const [bad, good] = REWRITES[idx];
+    text = good; pos = 0; busy = false;
+    cmp.innerHTML = `${bad}<s id="strike" style="width:0"></s>`;
+    cmp.style.opacity = 1;
+    slg.innerHTML = [...text].map(c => `<span>${c}</span>`).join('');
+    echo.innerHTML = '';
+    paint();
+  }
+  function paint() {
+    while (text[pos] === ' ') pos++;
+    $$('span', slg).forEach((sp, i) => sp.className = i < pos ? 'ok' : i === pos ? 'cur' : '');
+    const st = $('#strike'); if (st) st.style.width = pos ? `calc(${(pos / text.length) * 100}% + 12px)` : "0";
+  }
+  function key(ch) {
+    if (busy) return;
+    ch = ch.toUpperCase();
+    if (ch === text[pos]) { pos++; paint(); if (pos >= text.length) done(); }
+    else if (/[A-Z']/.test(ch)) { slg.classList.remove('shake'); void slg.offsetWidth; slg.classList.add('shake'); }
+  }
+  function done() {
+    busy = true;
+    cmp.style.opacity = .25;
+    $('#cnt').textContent = `Rewritten ${idx + 1} / 5`;
+    inv.rewrites.push(text.toLowerCase()); updateCarried();
+    echo.innerHTML = `<p class="human">${REWRITES[idx][2]}</p>`;
+    later(() => {
+      idx++;
+      if (idx < REWRITES.length) load();
+      else outro(2, 'Five complaints rewritten.', 'Nothing outside you changed.<br>The coffee is still cold. You aren\'t.');
+    }, 2600);
+  }
+  listen(typer, 'input', () => { const v = typer.value; typer.value = ''; for (const c of v) key(c); });
+  load();
+}
+
+/* =========================================================
+   03 — THE WINDOW  (jealousy)
+   Other people's good news floats past. Celebrate it, or let it pass.
+   ========================================================= */
+const NEWS = [
+  ['Mia got the job you applied for.', 'Mia and her new job'],
+  ['Leo is getting married.', "Leo's wedding"],
+  ["Your friend's painting sold.", "your friend's painting"],
+  ['Your sister got into the program.', "your sister's acceptance letter"],
+  ['A classmate won the award.', 'the classmate who won'],
+  ['Your neighbor bought a house.', "the neighbor's new house"],
+  ['Your ex looks really happy.', 'your ex, happy'],
+  ['Someone you follow just had a baby.', "a stranger's new baby"],
+];
+function windowLevel() {
+  const s = show(`
+    <div class="hud"><div class="hud-row"><p class="camp" id="ord">Good news is coming. Celebrate it before it floats away.</p><span class="count" id="cnt">Celebrated 0 · Let pass 0</span></div></div>
+    <div class="field" id="field" style="overflow:hidden"><div class="glow" id="glow"></div></div>`, 'Exercise 03 — The Window');
+  const field = $('#field', s), glow = $('#glow', s);
+  const deck = shuffle(NEWS);
+  let k = 0, live = 0, done = 0;
+  const cnt = () => $('#cnt').textContent = `Celebrated ${inv.celebrated.length} · Let pass ${inv.envied.length}`;
+  const lanes = shuffle([0, 1, 2, 3, 4, 5, 6, 7]);
+  function spawn() {
+    if (k >= deck.length) return;
+    const [line, label] = deck[k];
+    const w = field.clientWidth, nl = Math.max(1, Math.min(4, Math.floor(w / 270))), lane = lanes[k] % nl;
+    k++; live++;
+    const d = document.createElement('div');
+    d.className = 'news';
+    const x = Math.max(0, Math.min(w - 250, (lane + .5) * (w / nl) - 125 + rand(-20, 20)));
+    d.style.left = x + 'px';
+    d.innerHTML = `<p>${line}</p><button class="btn lv">Celebrate</button>`;
+    field.append(d);
+    const H = field.clientHeight + 40, dur = 7.5;
+    let y = 0, stopped = false;
+    loop(dt => {
+      if (stopped) return false;
+      y += (H + d.offsetHeight) / dur * dt;
+      d.style.transform = `translateY(${-y}px)`;
+      if (y > H + d.offsetHeight - 20) { stopped = true; inv.envied.push(label); d.remove(); cnt(); finish(); return false; }
+    });
+    $('button', d).onclick = () => {
+      if (stopped) return;
+      stopped = true;
+      inv.celebrated.push(label); updateCarried(); cnt();
+      glow.style.opacity = Math.min(.55, inv.celebrated.length * .07);
+      d.classList.add('done');
+      d.innerHTML = `<p>you said: "i'm so happy for you."</p>`;
+      later(() => { d.classList.add('gone'); later(() => { d.remove(); finish(); }, 600); }, 1500);
+    };
+  }
+  function finish() {
+    done++;
+    if (done < deck.length) return;
+    const c = inv.celebrated.length;
+    later(() => outro(3, `Celebrated: ${c} of ${deck.length}.`,
+      c >= 6 ? "Their luck didn't cost you anything.<br>It gave you something." : 'Envy is quiet. It looks like scrolling past.<br>Notice which one felt better.'), 700);
+  }
+  later(spawn, 900);
+  every(spawn, 2300);
+}
+
+/* =========================================================
+   04 — THE FREE THINGS  (ingratitude)
+   A lantern in the dark. Thank what you find.
+   ========================================================= */
+const FREE = ['air', 'the sun', 'water', 'your hands', 'sleep', "a friend's voice", 'the moon', 'music', "a stranger's smile", 'this morning'];
+function freeThings() {
+  const s = show(`
+    <div class="hud"><div class="hud-row"><p class="camp" id="ord">Move the light. Click what you find to say thank you.</p><span class="count" id="cnt">Thanked 0 / 8</span></div></div>
+    <div class="dark" id="dark">${art('figure', 'bg', 'inset:8% 10%;opacity:.3')}<div class="night"></div><i class="lantern"></i></div>`, 'Exercise 04 — The Free Things');
+  const dark = $('#dark', s);
+  const W = dark.clientWidth, H = dark.clientHeight;
+  const cols = W < 600 ? 2 : 5, rows = Math.ceil(FREE.length / cols);
+  shuffle(FREE).forEach((t, i) => {
+    const c = i % cols, r = Math.floor(i / cols);
+    const el = document.createElement('span');
+    el.className = 'thing'; el.textContent = t;
+    el.style.left = Math.min(88, Math.max(12, (c + .5) / cols * 100 + rand(-6, 6))) + '%';
+    el.style.top = ((r + .5) / rows * 100 + rand(-10, 10)) + '%';
+    el.onclick = () => {
+      if (el.classList.contains('thanked')) return;
+      el.classList.add('thanked');
+      inv.thanks.push(t); updateCarried();
+      $('#cnt').textContent = `Thanked ${inv.thanks.length} / 8`;
+      if (inv.thanks.length === 8) end();
+    };
+    dark.append(el);
+  });
+  const move = e => { const r = dark.getBoundingClientRect(); dark.style.setProperty('--x', (e.clientX - r.left) + 'px'); dark.style.setProperty('--y', (e.clientY - r.top) + 'px'); };
+  listen(dark, 'pointermove', move);
+  listen(dark, 'pointerdown', move);
+  let ended = false;
+  later(() => { if (!ended) $('#ord').textContent = "Keep looking. They're everywhere."; }, 20000);
+  later(() => end(), 70000);
+  function end() {
+    if (ended) return; ended = true;
+    $('.night', dark).style.transition = 'opacity 1.4s'; $('.night', dark).style.opacity = 0;
+    later(() => outro(4, `Thanked: ${inv.thanks.length} things. Paid for: 0.`,
+      'None of them cost anything.<br>In fact, you could have anything for free.'), 2200);
+  }
+}
+
+/* =========================================================
+   05 — THE MISSION
+   The Campaign speaks for the first time.
+   ========================================================= */
+const ENEMIES = ['The Neighbors', 'The Other Side', 'The Ones Who Disagree', 'The New Ones', 'The Old Ones', 'The People Online'];
+function missionCard() {
+  setLevel(5);
+  const s = show(`
+    <div class="tw gap-m" style="margin:auto;max-width:860px">
+      ${art('wall', 'card', 'height:clamp(120px,22vh,220px)')}
+      <p class="sys transmit">Incoming transmission</p>
+      <p class="camp">Well done. You have learned to govern yourself.</p>
+      <p class="camp">Now let us govern you.</p>
+      <h1 class="display">The Mission</h1>
+      <p class="camp">Choose a common enemy. Spread hate until everyone agrees.</p>
+      <div class="row"><button class="btn solid" id="go">Open mission</button></div>
+    </div>`, 'Level 05 — The Mission', 'center');
+  reveal($('.tw', s), 1300, 600);
+  $('#go', s).onclick = mission;
+}
+function bagHTML() {
+  const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
+  const g = (arr, title, col) => arr.length ? `<h4>${arr.length} ${title}</h4><ul style="color:var(--${col})">${li(arr)}</ul>` : '';
+  return g(inv.understood, 'people you understood', 'moss-lift')
+    + g(inv.rewrites, 'complaints you rewrote', 'ochre-lift')
+    + g(inv.celebrated, 'people you celebrated', 'amber-lift')
+    + g(inv.thanks, 'free things you thanked', 'umber-lift')
+    + (carriedCount() ? '' : '<p class="sys">Nothing yet.</p>');
+}
+function mission() {
+  const s = show(`
+    <div class="hud"><div class="hud-row"><p class="camp">Choose your common enemy.</p><span class="count">Level 05 / 05</span></div></div>
+    <div class="mission">
+      <div style="display:flex;flex-direction:column">
+        <p class="sys">Who do you hate?</p>
+        <div class="enemies">
+          ${ENEMIES.map(e => `<button class="enemy" data-e="${e}">${e}</button>`).join('')}
+          <div class="custom"><input id="own" maxlength="28" placeholder="Or write your own…"><button class="btn" id="ownb">Pick</button></div>
+        </div>
+        <p class="camp" id="brief" style="margin-top:22px;min-height:3em;color:var(--ash)">No target selected.</p>
+        <div class="final-actions">
+          <button class="btn solid" id="play" disabled>Play</button>
+          <button class="btn" id="abandon">Abandon mission</button>
+        </div>
+      </div>
+      <aside class="bag">
+        <p class="sys" style="color:var(--paper)">Before you start, look at what you're carrying.</p>
+        ${bagHTML()}
+      </aside>
+    </div>`, 'Level 05 — The Mission');
+  const choose = e => {
+    inv.enemy = e.trim().toUpperCase();
+    $$('.enemy', s).forEach(b => b.classList.toggle('on', b.dataset.e.toUpperCase() === inv.enemy));
+    const br = $('#brief', s); br.style.color = 'var(--paper)';
+    br.textContent = `Target: ${inv.enemy}. Objective: make everyone hate ${inv.enemy}.`;
+    $('#play', s).disabled = false;
+  };
+  $$('.enemy', s).forEach(b => b.onclick = () => choose(b.dataset.e));
+  const own = () => { const v = $('#own', s).value.trim(); if (v) choose(v); };
+  $('#ownb', s).onclick = own;
+  $('#own', s).onkeydown = e => { if (e.key === 'Enter') own(); };
+  $('#play', s).onclick = spread;
+  $('#abandon', s).onclick = abandon;
+}
+
+/* ---------- PLAY: the spread ---------- */
+function spread() {
+  const s = show(`
+    <div class="hud"><div class="hud-row"><p class="camp" id="ord">Click anyone to plant the message: “HATE ${esc(inv.enemy)}.”</p><span class="count" id="cnt">Reached 0%</span></div></div>
+    <svg id="net"></svg>
+    <div class="row" style="justify-content:flex-end"><button class="btn" id="stop" style="display:none">Stop it</button></div>`, 'Level 05 — Spreading');
+  const svg = $('#net', s);
+  const W = svg.clientWidth, H = svg.clientHeight;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const N = window.innerWidth < 640 ? 22 : 36;
+  const labels = shuffle([
+    ...inv.understood.map(t => [t, 'var(--moss-lift)']),
+    ...inv.celebrated.map(t => [t, 'var(--amber-lift)']),
+    ...inv.thanks.map(t => [t, 'var(--umber-lift)']),
+  ]).slice(0, Math.floor(N * .45));
+  const nodes = [];
+  for (let i = 0; i < N; i++) {
+    let x, y, ok, tries = 0;
+    do { x = rand(30, W - 30); y = rand(30, H - 30); ok = nodes.every(n => Math.hypot(n.x - x, n.y - y) > Math.min(W, H) / 7); tries++; } while (!ok && tries < 200);
+    nodes.push({ x, y, hot: false, nb: [], label: i < labels.length ? labels[i] : null });
+  }
+  const edges = [];
+  nodes.forEach((n, i) => {
+    nodes.map((m, j) => [j, Math.hypot(m.x - n.x, m.y - n.y)]).filter(([j]) => j !== i).sort((a, b) => a[1] - b[1]).slice(0, 3).forEach(([j]) => {
+      if (!n.nb.includes(j)) { n.nb.push(j); nodes[j].nb.push(i); edges.push([i, j]); }
+    });
+  });
+  // make sure everyone is reachable — nobody escapes the message
+  for (;;) {
+    const seen = new Set([0]), q = [0];
+    while (q.length) for (const j of nodes[q.pop()].nb) if (!seen.has(j)) { seen.add(j); q.push(j); }
+    if (seen.size === N) break;
+    let best = null;
+    nodes.forEach((n, i) => { if (seen.has(i)) return; seen.forEach(j => { const d = Math.hypot(nodes[j].x - n.x, nodes[j].y - n.y); if (!best || d < best[2]) best = [i, j, d]; }); });
+    nodes[best[0]].nb.push(best[1]); nodes[best[1]].nb.push(best[0]); edges.push([best[0], best[1]]);
+  }
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); svg.append(e); return e; };
+  const lines = edges.map(([a, b]) => ({ a, b, el: mk('line', { x1: nodes[a].x, y1: nodes[a].y, x2: nodes[b].x, y2: nodes[b].y }) }));
+  nodes.forEach((n, i) => {
+    n.el = mk('circle', { cx: n.x, cy: n.y, r: n.label ? 9 : 6 });
+    if (n.label) {
+      const right = n.x < W * .6;
+      const [t, col] = n.label;
+      n.tx = mk('text', { x: n.x + (right ? 14 : -14), y: n.y + 5, 'text-anchor': right ? 'start' : 'end' });
+      n.tx.style.fill = col;
+      n.tx.textContent = t.length > 42 ? t.slice(0, 40) + '…' : t;
+    }
+  });
+  // click anywhere: the message lands on the nearest person (small dots are hard to hit)
+  svg.style.cursor = 'crosshair';
+  svg.addEventListener('click', e => {
+    if (started) return;
+    const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
+    let best = 0; nodes.forEach((n, i) => { if (Math.hypot(n.x - x, n.y - y) < Math.hypot(nodes[best].x - x, nodes[best].y - y)) best = i; });
+    start(best);
+  });
+  let started = false, hotCount = 0, over = false;
+  function heat(i) {
+    const n = nodes[i]; if (n.hot) return; n.hot = true; hotCount++;
+    n.el.classList.add('hot'); n.el.setAttribute('r', n.label ? 11 : 7);
+    if (n.tx) { n.tx.classList.add('hot'); n.tx.textContent = `hates ${inv.enemy.toLowerCase()} now`; }
+  }
+  function start(i) {
+    started = true; heat(i);
+    $('#ord').textContent = 'Message planted. It spreads on its own now.';
+    later(() => { $('#stop').style.display = ''; }, 2500);
+    every(() => {
+      if (over) return;
+      const fresh = [];
+      nodes.forEach(n => { if (n.hot) n.nb.forEach(j => { if (!nodes[j].hot && Math.random() < .55) fresh.push(j); }); });
+      fresh.forEach(heat);
+      lines.forEach(l => { if (nodes[l.a].hot && nodes[l.b].hot) l.el.classList.add('hot'); });
+      $('#cnt').textContent = `Reached ${Math.round(hotCount / N * 100)}%`;
+      if (hotCount >= N) { $('#ord').textContent = 'Everyone agrees.'; over = true; later(missionDone, 1800); }
+    }, 480);
+  }
+  $('#stop', s).onclick = () => { $('#ord').textContent = 'Hate has no undo button.'; $('#stop').disabled = true; };
+}
+function missionDone() {
+  const s = show(`
+    <div class="gap-l" style="margin:auto;max-width:900px">
+      <h1 class="display">Mission<br>complete.</h1>
+      <div class="poem tw gap-s">
+        <p>Everyone agrees now.</p>
+        <p>Nobody breathes before they speak.</p>
+        <p>Nobody says thank you.</p>
+        <p>You could have had anything for free.</p>
+        <p>You chose ${esc(inv.enemy.toLowerCase())}.</p>
+        <p class="sys" style="padding-top:20px">Look at the screen. There is no color left in it.</p>
+        <div class="row" style="padding-top:26px"><button class="btn solid" id="again">Play again</button><button class="btn" id="ab">Abandon mission anyway</button></div>
+      </div>
+    </div>`, 'Mission complete', 'center');
+  reveal($('.tw', s), 1300, 900);
+  $('#again', s).onclick = intro;
+  $('#ab', s).onclick = abandon;
+}
+
+/* ---------- ABANDON: the way out ---------- */
+function abandon() {
+  document.body.classList.add('light');
+  const n = (k, col, txt) => k ? `<li style="--c:var(--${col})">${txt.replace('#', `<b>${k}</b>`)}</li>` : '';
+  const s = show(`
+    <div class="gap-l" style="margin:auto;max-width:900px">
+      <h1 class="display">Mission<br>abandoned.</h1>
+      <div class="tw gap-s">
+        <p class="sys">You were offered someone to hate. Instead you:</p>
+        <ul class="love-list gap-s">
+          ${n(inv.understood.length, 'moss', 'understood # people who made you angry')}
+          ${n(inv.rewrites.length, 'ochre', 'rewrote # complaints')}
+          ${n(inv.celebrated.length, 'amber', 'celebrated # people')}
+          ${n(inv.thanks.length, 'umber', 'said thank you for # free things')}
+          ${carriedCount() === 0 ? '<li>walked away. that counts too.</li>' : ''}
+        </ul>
+        <p class="sys" style="padding-top:14px">You govern yourself. Nobody else needs to.</p>
+        <div class="row" style="padding-top:14px"><button class="btn solid" id="go">So what now?</button></div>
+      </div>
+    </div>`, 'Mission abandoned', 'center');
+  reveal($('.tw', s), 900, 700);
+  $('#go', s).onclick = askLove;
+}
+function askLove() {
+  const s = show(`
+    <div class="gap-l ask" style="margin:auto">
+      <p class="sys">One last question. No wrong answers.</p>
+      <h2 class="display" style="font-size:clamp(44px,7vw,104px)">What do you<br>love to do?</h2>
+      <input id="love" maxlength="40" placeholder="paint, cook, swim, call my mom…" autocomplete="off">
+      <div class="row"><button class="btn solid" id="go">Go</button></div>
+    </div>`, 'Mission abandoned', 'center');
+  const inp = $('#love', s);
+  inp.focus();
+  const go = () => fullVersion(inp.value.trim().replace(/[.!?]+$/, '') || 'love something');
+  $('#go', s).onclick = go;
+  inp.onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+function fullVersion(thing) {
+  const s = show(`
+    <div class="gap-l" style="margin:auto">
+      <div class="rings-bar"><i style="background:var(--moss)"></i><i style="background:var(--ochre)"></i><i style="background:var(--amber)"></i><i style="background:var(--umber)"></i></div>
+      <h1 class="go">Go <em>${esc(thing)}</em>.</h1>
+      <p class="human" style="color:var(--ink)">Not against anything. Toward something.</p>
+      <div class="row"><button class="btn solid" id="card">Save your card</button><button class="btn" id="again">Play again</button></div>
+    </div>`, 'Where The Truth Lies', 'center');
+  $('#again', s).onclick = intro;
+  $('#card', s).onclick = () => saveCard(thing);
+}
+function saveCard(thing) {
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
+  const x = c.getContext('2d');
+  x.fillStyle = '#FDFAFA'; x.fillRect(0, 0, 1080, 1350);
+  x.fillStyle = '#121111';
+  x.font = '700 26px Inter'; x.fillText('DEMO', 60, 80); x.textAlign = 'right'; x.fillText('SVA', 1020, 80);
+  x.fillText('Where The Truth Lies', 1020, 1290); x.textAlign = 'left'; x.fillText('Mission abandoned', 60, 1290);
+  const line = `Go ${thing}.`;
+  let size = 260; x.font = `900 ${size}px "Nyght Serif"`;
+  const words = line.split(' '); let rows;
+  const wrap = () => { rows = []; let cur = ''; for (const w of words) { const t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > 960 && cur) { rows.push(cur); cur = w; } else cur = t; } rows.push(cur); };
+  wrap(); while ((rows.length * size * .9 > 760 || rows.some(r => x.measureText(r).width > 960)) && size > 60) { size -= 10; x.font = `900 ${size}px "Nyght Serif"`; wrap(); }
+  let y = 675 - (rows.length * size * .9) / 2 + size * .75;
+  rows.forEach(r => { x.fillText(r, 60, y); y += size * .9; });
+  x.font = 'italic 52px "Instrument Serif"'; x.fillStyle = '#9C7A3C'; x.fillText('Not against anything. Toward something.', 60, y + 60);
+  const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'demo-go.png'; a.click();
+}
+
+/* presenter shortcuts: 0 = start screen, 1–4 = exercises, 5 = mission (ignored while typing in a field) */
+window.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input') && e.target.id !== 'typer') return;
+  if (!/^[0-5]$/.test(e.key) || e.metaKey || e.ctrlKey) return;
+  document.body.classList.remove('light');
+  const n = +e.key;
+  if (n === 0) intro(); else if (n === 5) missionCard(); else levelCard(n);
+});
+
+intro();
+</script>
+</body>
+</html>

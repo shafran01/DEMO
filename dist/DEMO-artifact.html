@@ -90,12 +90,13 @@
   .watched .sys { color: var(--paper); }
 
   /* the logo sits top-left on every screen */
-  .corner.logo { display: flex; align-items: center; font: 900 26px/1 var(--f-display); letter-spacing: -.02em; margin-top: -7px; }
+  .corner.logo { font: 900 26px/1 var(--f-display); letter-spacing: -.02em; margin-top: -5px; white-space: nowrap; }
   .corner.logo img.blink { animation: blink .34s ease-in-out; }
   @keyframes blink { 0%, 100% { transform: scaleY(1); } 47%, 53% { transform: scaleY(.06); } }
-  .mini-logo { display: inline-flex; align-items: center; font: 900 clamp(34px, 4.4vw, 56px)/1 var(--f-display); letter-spacing: -.02em; }
-  .mini-logo img { width: .78em; height: .78em; border-radius: 50%; margin-left: .03em; animation: fadein .8s .2s both; }
-  .corner.logo img { width: .78em; height: .78em; border-radius: 50%; margin-left: .03em; transform: translateY(-.02em); }
+  .mini-logo { font: 900 clamp(34px, 4.4vw, 56px)/1 var(--f-display); letter-spacing: -.02em; white-space: nowrap; }
+  .mini-logo img { display: inline-block; width: .78em; height: .78em; border-radius: 50%; margin-left: .032em; vertical-align: -.034em; }
+  /* Nyght caps: 0–.712em, O –.015–.727em → eye .78em tall, centred on the caps */
+  .corner.logo img { display: inline-block; width: .78em; height: .78em; border-radius: 50%; margin-left: .032em; vertical-align: -.034em; }
 
   /* frame — the four corners from the deck */
   .corner { position: fixed; z-index: 50; font: 700 13px/1 var(--f-copy); pointer-events: none; }
@@ -117,7 +118,7 @@
   @keyframes ping { from { transform: scale(2.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
   .hero { font: 900 clamp(90px, 24vw, 360px)/.85 var(--f-display); letter-spacing: -.02em; position: relative; display: inline-block; }
-  .hero .eye-wrap { position: relative; display: inline-flex; vertical-align: -.034em; margin-left: .012em; }
+  .hero .eye-wrap { position: relative; display: inline-flex; vertical-align: -.034em; margin-left: .032em; }
   .hero .eye { display: block; height: .78em; width: .78em; border-radius: 50%; }
   @keyframes look { 0%, 40%, 100% { transform: none; } 45%, 60% { transform: translateX(-2%) scale(.985); } 65%, 80% { transform: translateX(2%) scale(.985); } }
   .display { font: 900 clamp(54px, 10vw, 150px)/.86 var(--f-display); letter-spacing: -.02em; }

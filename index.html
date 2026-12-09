@@ -38,6 +38,10 @@
 
   /* the logo sits top-left on every screen */
   .corner.logo { display: flex; align-items: center; font: 900 26px/1 var(--f-display); letter-spacing: -.02em; margin-top: -7px; }
+  .corner.logo img.blink { animation: blink .34s ease-in-out; }
+  @keyframes blink { 0%, 100% { transform: scaleY(1); } 47%, 53% { transform: scaleY(.06); } }
+  .mini-logo { display: inline-flex; align-items: center; font: 900 clamp(34px, 4.4vw, 56px)/1 var(--f-display); letter-spacing: -.02em; }
+  .mini-logo img { width: .78em; height: .78em; border-radius: 50%; margin-left: .03em; animation: fadein .8s .2s both; }
   .corner.logo img { width: .78em; height: .78em; border-radius: 50%; margin-left: .03em; transform: translateY(-.02em); }
 
   /* frame — the four corners from the deck */
@@ -186,7 +190,7 @@
 </head>
 <body>
 
-<div class="corner tl logo" aria-label="DEMO">DEM<img src="assets/iris-disc.webp" alt="O"></div>
+<div class="corner tl logo" aria-label="DEMO">DEM<img id="logo-eye" src="assets/iris-disc.webp" alt="O"></div>
 <div class="corner tc" id="where">Welcome</div>
 <div class="corner tr">SASHKI</div>
 <div class="corner bl">Where The Truth Lies</div>
@@ -211,10 +215,17 @@ const pad = n => String(n).padStart(2, '0');
 
 /* ---------- one iris ring per level ---------- */
 const RING = { 0: ['amber', 'amber-lift'], 1: ['moss', 'moss-lift'], 2: ['ochre', 'ochre-lift'], 3: ['amber', 'amber-lift'], 4: ['umber', 'umber-lift'], 5: ['paper', 'paper'] };
+/* the logo range: same DEM, a different eye for each exercise */
+const EYES = ['assets/iris-disc.webp', 'assets/eye-01.webp', 'assets/eye-02.webp', 'assets/eye-03.webp', 'assets/eye-04.webp', 'assets/iris-disc.webp'];
 function setLevel(n) {
   const [c, t] = RING[n];
   document.documentElement.style.setProperty('--lv', `var(--${c})`);
   document.documentElement.style.setProperty('--lv-t', `var(--${t})`);
+  const img = $('#logo-eye');
+  if (img && img.getAttribute('src') !== EYES[n]) {
+    img.classList.remove('blink'); void img.offsetWidth; img.classList.add('blink');
+    setTimeout(() => img.setAttribute('src', EYES[n]), 160);  // swap while the eye is shut
+  }
 }
 
 /* ---------- Sasha's paintings ---------- */
@@ -295,6 +306,7 @@ function levelCard(n) {
   const L = LEVELS[n]; setLevel(n);
   const s = show(`
     <div class="gap-m" style="margin:auto">
+      <div class="mini-logo" aria-label="DEMO">DEM<img src="${EYES[n]}" alt="O"></div>
       ${art(L.art, 'card')}
       <p class="sys">Exercise ${pad(n)} / 04 · Governing: <span style="color:var(--lv-t)">${L.feeling}</span></p>
       <h1 class="display">${L.name}</h1>

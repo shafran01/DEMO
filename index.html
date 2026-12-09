@@ -67,7 +67,6 @@
   .hero .eye-wrap { position: relative; display: inline-flex; vertical-align: -.034em; margin-left: .012em; }
   .hero .eye { display: block; height: .78em; width: .78em; border-radius: 50%; }
   @keyframes look { 0%, 40%, 100% { transform: none; } 45%, 60% { transform: translateX(-2%) scale(.985); } 65%, 80% { transform: translateX(2%) scale(.985); } }
-  .hero .cracy { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 600 .052em/1 var(--f-copy); letter-spacing: .04em; color: var(--paper); white-space: nowrap; }
   .display { font: 900 clamp(54px, 10vw, 150px)/.86 var(--f-display); letter-spacing: -.02em; }
   .sys { font: 600 12px/1.6 var(--f-copy); text-transform: uppercase; letter-spacing: .06em; color: var(--ash); }
   .camp { font: 700 clamp(15px, 1.6vw, 20px)/1.45 var(--f-system); text-transform: uppercase; letter-spacing: .04em; color: var(--paper); }
@@ -272,7 +271,7 @@ function intro() {
   resetInv(); updateCarried(); setLevel(0);
   const s = show(`
     <div class="gap-l" style="margin:auto">
-      <div class="hero">DEM<span class="eye-wrap"><img class="eye" src="assets/iris-disc.webp" alt="O"><span class="cracy" id="cracy">CRACY</span></span></div>
+      <div class="hero">DEM<span class="eye-wrap"><img class="eye" src="assets/iris-disc.webp" alt="O"></span></div>
       <p class="sys">4 exercises · 1 mission · Where The Truth Lies</p>
       <div class="row"><button class="btn solid" id="go">Start</button></div>
     </div>`, 'Welcome', 'center');

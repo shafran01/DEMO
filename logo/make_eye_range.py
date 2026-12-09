@@ -42,13 +42,13 @@ COLOR = {0: ("amber", (213, 143, 46)), 1: ("moss", (107, 106, 58)), 2: ("ochre",
          3: ("amber", (213, 143, 46)), 4: ("umber", (134, 83, 42))}
 
 
-def wordmark(eye, size=900, cracy=False):
+def wordmark(eye, size=900, cracy=False, fg=PAPER):
     font = ImageFont.truetype(str(NYGHT), size)
     ob = font.getbbox("O")
     o_h, o_w = ob[3] - ob[1], ob[2] - ob[0]
     d = int(o_h * 1.05)
     img = Image.new("RGBA", (int(font.getlength("DEM") + o_w + size * .2), int(size * 1.4)), (0, 0, 0, 0))
-    ImageDraw.Draw(img).text((0, 0), "DEM", font=font, fill=PAPER + (255,))
+    ImageDraw.Draw(img).text((0, 0), "DEM", font=font, fill=fg + (255,))
     e = eye.resize((d, d), Image.LANCZOS)
     ox, oy = int(font.getbbox("DEM")[2] + size * .012), int(ob[1] + (o_h - d) / 2)
     img.alpha_composite(e, (ox, oy))
@@ -66,7 +66,8 @@ def place(mark, bg, path):
     c.save(path, quality=94)
 
 
-for p in (EYES, RANGE):
+CLEAR = ROOT / "logo/range-transparent"
+for p in (EYES, RANGE, CLEAR):
     p.mkdir(parents=True, exist_ok=True)
 
 eyes = {0: disc(Image.open(ASSETS / "iris.png"), 512.5, 513, 384, 1024)}
@@ -88,6 +89,10 @@ for n, e in eyes.items():
     place(mark_c, INK, RANGE / f"{base}-cracy.jpg")
     place(mark, col, RANGE / f"{base}-on-{cname}.jpg")
     place(mark_c, col, RANGE / f"{base}-on-{cname}-cracy.jpg")
+    # no background: white type (for dark slides) and black type (for light ones)
+    for tag, fg in (("white", PAPER), ("black", INK)):
+        for c in (False, True):
+            wordmark(e, cracy=c, fg=fg).save(CLEAR / f"{base}-{tag}{'-cracy' if c else ''}.png")
 
 # the range, stacked
 w = 1800

@@ -37,7 +37,12 @@ def disc(im, cx, cy, r, d):
     return crop
 
 
-def wordmark(eye, size=900):
+SANS = "/System/Library/Fonts/HelveticaNeue.ttc"  # CRACY label, same as the main logo files
+COLOR = {0: ("amber", (213, 143, 46)), 1: ("moss", (107, 106, 58)), 2: ("ochre", (156, 122, 60)),
+         3: ("amber", (213, 143, 46)), 4: ("umber", (134, 83, 42))}
+
+
+def wordmark(eye, size=900, cracy=False):
     font = ImageFont.truetype(str(NYGHT), size)
     ob = font.getbbox("O")
     o_h, o_w = ob[3] - ob[1], ob[2] - ob[0]
@@ -45,8 +50,20 @@ def wordmark(eye, size=900):
     img = Image.new("RGBA", (int(font.getlength("DEM") + o_w + size * .2), int(size * 1.4)), (0, 0, 0, 0))
     ImageDraw.Draw(img).text((0, 0), "DEM", font=font, fill=PAPER + (255,))
     e = eye.resize((d, d), Image.LANCZOS)
-    img.alpha_composite(e, (int(font.getbbox("DEM")[2] + size * .012), int(ob[1] + (o_h - d) / 2)))
+    ox, oy = int(font.getbbox("DEM")[2] + size * .012), int(ob[1] + (o_h - d) / 2)
+    img.alpha_composite(e, (ox, oy))
+    if cracy:
+        f2 = ImageFont.truetype(SANS, int(d * .072), index=10)
+        ImageDraw.Draw(img).text((ox + d / 2, oy + d / 2), "CRACY", font=f2, fill=PAPER + (255,), anchor="mm")
     return img.crop(img.getbbox())
+
+
+def place(mark, bg, path):
+    c = Image.new("RGB", (3000, 1500), bg)
+    w = int(3000 * .72); h = int(mark.height * w / mark.width)
+    m = mark.resize((w, h), Image.LANCZOS)
+    c.paste(m, ((3000 - w) // 2, (1500 - h) // 2), m)
+    c.save(path, quality=94)
 
 
 for p in (EYES, RANGE):
@@ -63,12 +80,14 @@ marks = []
 for n, e in eyes.items():
     e.save(EYES / f"eye-0{n}-{NAMES[n]}.png")
     e.resize((256, 256), Image.LANCZOS).save(ASSETS / f"eye-0{n}.webp", quality=88)
-    mark = wordmark(e)
+    mark, mark_c = wordmark(e), wordmark(e, cracy=True)
     marks.append(mark)
-    c = Image.new("RGB", (3000, 1500), INK)
-    w = int(3000 * .72); h = int(mark.height * w / mark.width)
-    c.paste(mark.resize((w, h), Image.LANCZOS), ((3000 - w) // 2, (1500 - h) // 2), mark.resize((w, h), Image.LANCZOS))
-    c.save(RANGE / f"demo-logo-0{n}-{NAMES[n]}.jpg", quality=94)
+    cname, col = COLOR[n]
+    base = f"demo-logo-0{n}-{NAMES[n]}"
+    place(mark, INK, RANGE / f"{base}.jpg")
+    place(mark_c, INK, RANGE / f"{base}-cracy.jpg")
+    place(mark, col, RANGE / f"{base}-on-{cname}.jpg")
+    place(mark_c, col, RANGE / f"{base}-on-{cname}-cracy.jpg")
 
 # the range, stacked
 w = 1800

@@ -114,7 +114,7 @@ JetBrains Mono — *the machine* (set "CHOOSE A PARTY TO HATE.")
 **Under it (Inter, small, Ash):** THE VELVET UNION · THE COPPER LEAGUE · THE BRIGHTSIDE PARTY · THE ORDER OF WHEAT · THE GREY COALITION · THE HARBOR PARTY (all made up)
 **Left, PLAY (Ink):**
 Mono button: `PLAY`
-Background: the wall of eyes. Nyght, Paper: "You kinda lost my stupid game, loser." Instrument Italic: *And you don't get the point. But whatever.*
+Background: the wall of eyes. Nyght, Paper: "You kind of don't get the point, but ok."
 Instrument Italic, Ash: *Then you get to do your evil thing: click anyone and the hate spreads by itself. Every person you understood earlier now "hates the velvet union."*
 Nyght, Paper: Mission complete.
 **Right, ABANDON MISSION (Paper):**
